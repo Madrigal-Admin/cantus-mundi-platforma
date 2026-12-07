@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { useAuth, ROLURI, STATUSURI } from '../auth/AuthContext.jsx'
 import { numeAfisat } from '../lib/nume.js'
+import { incarcaZone } from '../lib/cereri.js'
 import { PageHeader } from './pages.jsx'
 
 const TIPURI_ADMIN = ['admin_general', 'reprezentant_zonal']
@@ -32,7 +33,8 @@ function useReincarcare(incarca) {
 }
 
 function Utilizatori() {
-  const { user } = useAuth()
+  const { user, profil, esteAdmin } = useAuth()
+  const [judeteMele, setJudeteMele] = useState(null)
   const [rows, setRows] = useState([])
   const [judete, setJudete] = useState({})
   const [filtru, setFiltru] = useState('toate')
@@ -50,6 +52,13 @@ function Utilizatori() {
   useEffect(() => {
     incarca()
   }, [incarca])
+  // Reprezentantul vede dirijorii din toată țara, dar modifică doar conturile din regiunile lui.
+  useEffect(() => {
+    incarcaZone(profil, esteAdmin)
+      .then((z) => setJudeteMele(z.judeteMele))
+      .catch(() => setJudeteMele(new Set()))
+  }, [profil, esteAdmin])
+  const pot = (r) => esteAdmin || Boolean(judeteMele?.has(r.judet_id))
   const { eroare, ocupat, ruleaza } = useReincarcare(incarca)
   const seteaza = (id, status) => ruleaza(supabase.rpc('seteaza_status', { p_profil: id, p_status: status }))
 
@@ -79,9 +88,10 @@ function Utilizatori() {
                 <td>{ROLURI[r.rol]}</td>
                 <td><span className={`badge badge-${r.status}`}>{STATUSURI[r.status]}</span></td>
                 <td className="row-actions">
-                  {r.status !== 'aprobat' && <button className="btn btn-small btn-primary" disabled={ocupat} onClick={() => seteaza(r.id, 'aprobat')}>{r.status === 'in_asteptare' ? 'Aprobă' : 'Reactivează'}</button>}
-                  {r.status === 'in_asteptare' && <button className="btn btn-small btn-outline" disabled={ocupat} onClick={() => seteaza(r.id, 'respins')}>Respinge</button>}
-                  {r.status === 'aprobat' && r.id !== user.id && <button className="btn btn-small btn-outline" disabled={ocupat} onClick={() => seteaza(r.id, 'inactiv')}>Dezactivează</button>}
+                  {!pot(r) && <span className="meta">altă regiune</span>}
+                  {pot(r) && r.status !== 'aprobat' && <button className="btn btn-small btn-primary" disabled={ocupat} onClick={() => seteaza(r.id, 'aprobat')}>{r.status === 'in_asteptare' ? 'Aprobă' : 'Reactivează'}</button>}
+                  {pot(r) && r.status === 'in_asteptare' && <button className="btn btn-small btn-outline" disabled={ocupat} onClick={() => seteaza(r.id, 'respins')}>Respinge</button>}
+                  {pot(r) && r.status === 'aprobat' && r.id !== user.id && <button className="btn btn-small btn-outline" disabled={ocupat} onClick={() => seteaza(r.id, 'inactiv')}>Dezactivează</button>}
                 </td>
               </tr>
             ))}
@@ -202,7 +212,7 @@ export function Conturi() {
     <>
       <PageHeader
         titlu="Conturi și aprobări"
-        text={esteAdmin ? 'Adminii și utilizatorii platformei: numiri și dezactivări.' : 'Conturile de utilizatori din regiunile tale.'}
+        text={esteAdmin ? 'Adminii și utilizatorii platformei: numiri și dezactivări.' : 'Dirijorii din toată țara. Poți modifica doar conturile din regiunile tale.'}
       />
       <Ajutor />
       {esteAdmin && (

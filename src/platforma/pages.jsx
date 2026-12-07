@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import { useAuth, etichetaRol } from '../auth/AuthContext.jsx'
 import AcasaDirijor from './AcasaDirijor.jsx'
+import { incarcaZone, numarCereri } from '../lib/cereri.js'
 import { DESCRIERI, MENIURI, menuPentru } from './menu.js'
 
 export function PageHeader({ titlu, text, children }) {
@@ -22,28 +23,35 @@ export function PageHeader({ titlu, text, children }) {
 
 export function Acasa() {
   const { profil, esteAdmin } = useAuth()
-  const [n, setN] = useState({ dirijori: 0, coristi: 0, regiuni: 0 })
+  const [n, setN] = useState({ cereri: 0, confirmate: 0, dirijori: 0, regiuni: 0 })
 
   useEffect(() => {
     Promise.all([
+      incarcaZone(profil, esteAdmin).then((z) => numarCereri(z, esteAdmin)),
+      supabase.from('coruri').select('id', { count: 'exact', head: true }).eq('status', 'confirmat'),
       supabase.from('profile').select('id', { count: 'exact', head: true }).eq('rol', 'dirijor'),
-      supabase.from('profile').select('id', { count: 'exact', head: true }).eq('rol', 'corist'),
       supabase.from('regiuni').select('id', { count: 'exact', head: true }),
-    ]).then(([a, b, c]) => setN({ dirijori: a.count || 0, coristi: b.count || 0, regiuni: c.count || 0 }))
-  }, [])
+    ])
+      .then(([cereri, b, c, d]) => setN({ cereri, confirmate: b.count || 0, dirijori: c.count || 0, regiuni: d.count || 0 }))
+      .catch(() => {})
+  }, [profil, esteAdmin])
 
   return (
     <>
       <PageHeader titlu={`Bun venit${profil?.prenume ? ', ' + profil.prenume : ''}`} text={`${etichetaRol(profil.rol)}. Imaginea de ansamblu a platformei.`} />
       <section className="pl-cards">
+        <Link to="/platforma/cereri" className="pl-card">
+          <div className="n">{n.cereri}</div>
+          <div>{esteAdmin ? 'cereri de confirmat' : 'cereri de confirmat în regiunile tale'}</div>
+        </Link>
+        <Link to="/platforma/coruri" className="pl-card">
+          <div className="n">{n.confirmate}</div>
+          <div>coruri confirmate (toată țara)</div>
+        </Link>
         <Link to="/platforma/conturi" className="pl-card">
           <div className="n">{n.dirijori}</div>
           <div>dirijori cu cont</div>
         </Link>
-        <div className="pl-card">
-          <div className="n">{n.coristi}</div>
-          <div>coriști cu cont</div>
-        </div>
         {esteAdmin && (
           <Link to="/platforma/regiuni" className="pl-card">
             <div className="n">{n.regiuni}</div>
@@ -51,7 +59,7 @@ export function Acasa() {
           </Link>
         )}
       </section>
-      <p className="note">Statisticile despre coruri, coriști și evenimente apar aici după ce construim acele secțiuni.</p>
+      <p className="note">Statisticile detaliate (pe regiuni, județe, mediu, vârstă) vin cu secțiunea Dashboard.</p>
     </>
   )
 }

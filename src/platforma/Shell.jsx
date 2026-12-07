@@ -5,6 +5,8 @@ import { useAuth, ROLURI, etichetaRol, esteRolAdmin } from '../auth/AuthContext.
 import { numeAfisat, initiale } from '../lib/nume.js'
 import { ICONS, menuPentru } from './menu.js'
 import { DatePropiiPrima } from './DatePropii.jsx'
+import Clopotel from '../components/Clopotel.jsx'
+import { incarcaZone, numarCereri } from '../lib/cereri.js'
 
 export const Icon = ({ name }) => (
   <svg className="pl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -13,7 +15,7 @@ export const Icon = ({ name }) => (
 )
 
 export default function Shell() {
-  const { profil, user, esteAdmin, trebuieDate, iesire } = useAuth()
+  const { profil, user, esteAdmin, esteReprezentant, trebuieDate, iesire } = useAuth()
   const { settings } = useSite()
   const brand = settings.brand || {}
   const [deschis, setDeschis] = useState(false)
@@ -26,7 +28,18 @@ export default function Shell() {
   const rolMeniu = esteAdmin && previzualizare ? previzualizare : rolReal
   const meniu = useMemo(() => menuPentru(rolMeniu), [rolMeniu])
 
+  const [cereri, setCereri] = useState(0)
+  const staff = esteAdmin || esteReprezentant
+
   useEffect(() => setDeschis(false), [location.pathname])
+  // Numărul cererilor de confirmat (în meniu), reîmprospătat la fiecare schimbare de pagină.
+  useEffect(() => {
+    if (!staff || !profil) return
+    incarcaZone(profil, esteAdmin)
+      .then((z) => numarCereri(z, esteAdmin))
+      .then(setCereri)
+      .catch(() => setCereri(0))
+  }, [staff, profil, esteAdmin, location.pathname])
 
   if (!profil)
     return (
@@ -41,6 +54,7 @@ export default function Shell() {
       <Icon name={it.icon} />
       <span>{it.label}</span>
       {it.dupaConfirmare && <span className="pl-tag">după confirmare</span>}
+      {it.badge === 'cereri' && cereri > 0 && <span className="pl-badge">{cereri}</span>}
     </NavLink>
   )
 
@@ -92,6 +106,9 @@ export default function Shell() {
       </aside>
 
       <div className="pl-main">
+        <div className="pl-top">
+          <Clopotel />
+        </div>
         {esteAdmin && previzualizare && (
           <div className="pl-preview" role="status">
             Previzualizezi meniul pentru <strong>{ROLURI[previzualizare]}</strong>. Drepturile reale rămân cele de Admin General.{' '}

@@ -17,6 +17,7 @@ export const ICONS = {
   bell: 'M6 17V11a6 6 0 1 1 12 0v6l2 2H4zM10 21h4',
   cap: 'M2 9l10-5 10 5-10 5zM6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5',
   lock: 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4',
+  check: 'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9',
 }
 
 const acasa = { id: 'acasa', label: 'Prezentare generală', path: '/platforma', icon: 'home', end: true }
@@ -28,9 +29,10 @@ export const MENIURI = {
       grup: 'Platformă',
       items: [
         { id: 'dashboard', label: 'Dashboard și statistici', path: '/platforma/dashboard', icon: 'chart', soon: true },
-        { id: 'conturi', label: 'Conturi și aprobări', path: '/platforma/conturi', icon: 'users' },
+        { id: 'cereri', label: 'Cereri de confirmat', path: '/platforma/cereri', icon: 'check', badge: 'cereri' },
+        { id: 'coruri', label: 'Coruri', path: '/platforma/coruri', icon: 'music' },
+        { id: 'conturi', label: 'Conturi', path: '/platforma/conturi', icon: 'users' },
         { id: 'regiuni', label: 'Regiuni și județe', path: '/platforma/regiuni', icon: 'pin' },
-        { id: 'coruri', label: 'Coruri', path: '/platforma/coruri', icon: 'music', soon: true },
         { id: 'evenimente', label: 'Evenimente și înscrieri', path: '/platforma/evenimente', icon: 'calendar', soon: true },
         { id: 'adeverinte', label: 'Adeverințe și GDPR', path: '/platforma/adeverinte', icon: 'file', soon: true },
         { id: 'materiale', label: 'Materiale și cursuri', path: '/platforma/materiale', icon: 'book', soon: true },
@@ -51,8 +53,9 @@ export const MENIURI = {
       grup: 'Regiunea mea',
       items: [
         { id: 'dashboard', label: 'Statistici regiune', path: '/platforma/dashboard', icon: 'chart', soon: true },
-        { id: 'conturi', label: 'Conturi de aprobat', path: '/platforma/conturi', icon: 'users' },
-        { id: 'coruri', label: 'Corurile regiunii', path: '/platforma/coruri', icon: 'music', soon: true },
+        { id: 'cereri', label: 'Cereri de confirmat', path: '/platforma/cereri', icon: 'check', badge: 'cereri' },
+        { id: 'coruri', label: 'Coruri', path: '/platforma/coruri', icon: 'music' },
+        { id: 'conturi', label: 'Conturi dirijori', path: '/platforma/conturi', icon: 'users' },
         { id: 'evenimente', label: 'Calendar și înscrieri', path: '/platforma/evenimente', icon: 'calendar', soon: true },
         { id: 'adeverinte', label: 'Documente GDPR și adeverințe', path: '/platforma/adeverinte', icon: 'file', soon: true },
         { id: 'tichete', label: 'Tichete de sugestii', path: '/platforma/tichete', icon: 'msg', soon: true },

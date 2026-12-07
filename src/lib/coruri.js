@@ -5,8 +5,7 @@ export const STATUS_COR = {
   ciorna: { eticheta: 'Ciornă', clasa: 'st-gri', text: 'Doar tu o vezi. Când e gata, trimite-o la confirmare.' },
   in_asteptare: { eticheta: 'În așteptare', clasa: 'st-galben', text: 'Reprezentantul zonal verifică dirijorul, corul și coriștii.' },
   clarificari: { eticheta: 'Clarificări cerute', clasa: 'st-portocaliu', text: 'Reprezentantul a cerut clarificări. Corectează și retrimite.' },
-  confirmat: { eticheta: 'Confirmat', clasa: 'st-verde', text: 'Corul este confirmat.' },
-  respins: { eticheta: 'Respins', clasa: 'st-rosu', text: 'Cererea a fost respinsă.' },
+  confirmat: { eticheta: 'Confirmat', clasa: 'st-verde', text: 'Corul este confirmat de reprezentantul zonal.' },
 }
 
 export const EVENIMENT_COR = {
@@ -16,7 +15,6 @@ export const EVENIMENT_COR = {
   retras: 'Cerere retrasă',
   clarificari: 'Clarificări cerute',
   confirmat: 'Confirmat',
-  respins: 'Respins',
   mesaj: 'Mesaj',
 }
 
@@ -63,3 +61,13 @@ export async function incarcaCor(id) {
 // „Corul „Armonia””, „Ansamblul coral „Lyra””; pentru „Altă formație” doar numele între ghilimele.
 const ARTICULAT = { Cor: 'Corul', 'Ansamblu coral': 'Ansamblul coral', 'Grup vocal': 'Grupul vocal' }
 export const numeCor = (tip, denumire) => (denumire ? `${ARTICULAT[tip] ? ARTICULAT[tip] + ' ' : ''}„${denumire}”` : '')
+
+// Vârsta în ani împliniți azi.
+export function varsta(data) {
+  if (!data) return null
+  const n = new Date(`${data}T00:00:00`)
+  const azi = new Date()
+  let ani = azi.getFullYear() - n.getFullYear()
+  if (azi.getMonth() < n.getMonth() || (azi.getMonth() === n.getMonth() && azi.getDate() < n.getDate())) ani -= 1
+  return ani
+}

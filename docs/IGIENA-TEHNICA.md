@@ -37,7 +37,8 @@ Regulile de mai jos se aplică la FIECARE modificare sau funcție nouă. Verific
 - `src/auth/` – autentificare și protecția paginilor.
 - `src/lib/` – acces la baza de date și funcții comune.
 - `src/components/` – componente comune (antet, subsol, `Combobox`, `BaraSus`, `Campuri` pentru câmpuri de formular, `CampuriLoc` pentru localitate și instituție).
-- `src/platforma/coruri/` – paginile corurilor (listă, formular, pagina corului).
+- `src/platforma/coruri/` – paginile corurilor pentru dirijor (listă, formular, pagina corului).
+- `src/platforma/cereri/` – paginile adminilor pentru coruri (cereri de confirmat, detaliu și decizie).
 - `supabase/migrations/` – schema bazei de date.
 - `supabase/scripts/` – scripturi folosite manual (pregătirea listelor CSV, ștergerea conturilor de test); nu sunt migrări.
 
@@ -47,8 +48,9 @@ Regulile de mai jos se aplică la FIECARE modificare sau funcție nouă. Verific
 - Dirijorii noi sunt creați cu status „aprobat”; confirmarea vine la nivel de cor.
 
 ## 5c. Coruri
-- Stările corului: ciornă → în așteptare → (clarificări cerute → în așteptare) → confirmat / respins. Le schimbă doar funcțiile din baza de date, niciodată un `update` direct.
+- Stările corului: ciornă → în așteptare → (clarificări cerute → în așteptare) → confirmat. Nu există „respins” (decizie Doble, 7 dec 2026): un cor rămâne corectabil până la confirmare. Le schimbă doar funcțiile din baza de date, niciodată un `update` direct.
 - Coriștii: fără CNP. Regula „sub 16 ani = e-mailul și numele părintelui” se verifică la trimitere, în baza de date.
+- Cine decide: reprezentantul regiunii corului sau Admin General (oricare regiune). Reprezentanții citesc corurile și dirijorii din toată țara; coriștii doar în regiunile lor.
 - Câmpurile `sursa` și `id_extern` (pe `coruri` și `coristi`) sunt rezervate importului bazei vechi.
 
 ## 6. Avertismente cunoscute

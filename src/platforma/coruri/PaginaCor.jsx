@@ -76,7 +76,7 @@ export default function PaginaCor() {
 
       <section className={`card plx-stare ${st.clasa}`}>
         <StatusCor status={cor.status} />
-        <p>{cor.mesaj_decizie && ['clarificari', 'respins'].includes(cor.status) ? cor.mesaj_decizie : st.text}</p>
+        <p>{cor.mesaj_decizie && cor.status === 'clarificari' ? cor.mesaj_decizie : st.text}</p>
         {cor.trimis_la && <span className="meta">Trimis la {formatDataOra(cor.trimis_la)}</span>}
       </section>
 

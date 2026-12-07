@@ -133,7 +133,6 @@
 .plx .st-galben { background: #fff1d6; color: #7a5200; }
 .plx .st-portocaliu { background: #ffe4d4; color: #8f2a10; }
 .plx .st-verde { background: #e0f1e6; color: #1f6b3a; }
-.plx .st-rosu { background: #f3e3e0; color: #8c1d12; }
 .plx .pl-fir { font-size: 14px; color: var(--muted); margin-bottom: -10px; }
 .plx .pl-head { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-start; }
 .plx .butoane { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
@@ -178,3 +177,30 @@
   .plx .coristi-et { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
   .plx .dl-rand { grid-template-columns: 1fr; gap: 2px; }
 }
+
+/* Bara de sus, clopoțel, cereri */
+.plx .pl-top { display: flex; justify-content: flex-end; margin: -20px 0 -8px; }
+.plx .pl-badge { margin-left: auto; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 1px 8px; }
+.plx .clopotel { position: relative; }
+.plx .clopotel-btn { position: relative; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--line); background: #fff; border-radius: 10px; cursor: pointer; color: var(--ink); }
+.plx .clopotel-nr { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+.plx .clopotel-panou { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; width: min(360px, 90vw); background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 28px rgba(58,42,37,.16); padding: 12px; }
+.plx .clopotel-cap { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.plx .clopotel-panou ul { list-style: none; margin: 0; padding: 0; max-height: 360px; overflow-y: auto; }
+.plx .clopotel-panou li button { display: grid; gap: 2px; width: 100%; text-align: left; background: none; border: 0; border-radius: 8px; padding: 10px; font: inherit; font-size: 14px; cursor: pointer; color: var(--ink); }
+.plx .clopotel-panou li button:hover { background: var(--sand); }
+.plx .clopotel-panou li button.noua { background: #fff1ec; font-weight: 700; }
+.plx .bara-filtre { display: flex; flex-wrap: wrap; gap: 10px; }
+.plx .bara-filtre select, .plx .bara-filtre input { font: inherit; font-size: 15px; padding: 10px 12px; border: 1px solid #d6c4b5; border-radius: 8px; background: #fff; margin: 0; }
+.plx .bara-filtre input { flex: 1 1 260px; width: auto; }
+.plx .tabs { margin-bottom: 0; }
+.plx .plx-decizie { flex: 1 1 300px; max-width: 380px; position: sticky; top: 24px; border-color: var(--accent); display: grid; gap: 12px; align-content: start; }
+.plx .plx-decizie .camp { margin: 0; }
+.plx .decizie-butoane { display: grid; gap: 10px; }
+.plx .citat { font-style: italic; color: var(--ink); }
+.plx .verificari { list-style: none; margin: 12px 0 0; padding: 0; display: grid; }
+.plx .verificari li { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.plx .verificari .ic { flex: 0 0 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; font-size: 12px; font-weight: 800; }
+.plx .verificari .ok .ic { background: #e0f1e6; color: #1f6b3a; }
+.plx .verificari .atentie .ic { background: #fff1d6; color: #7a5200; }
+@media (max-width: 900px) { .plx .plx-decizie { position: static; max-width: none; } .plx .pl-top { margin: 0; } }
