@@ -61,7 +61,7 @@ export const MENIURI = {
   ],
   dirijor: [
     acasa,
-    { id: 'coruri', label: 'Corurile mele', path: '/platforma/coruri', icon: 'music', soon: true },
+    { id: 'coruri', label: 'Corurile mele', path: '/platforma/coruri', icon: 'music' },
     { id: 'cursuri', label: 'Cursuri de formare', path: '/platforma/cursuri', icon: 'cap', soon: true },
     { id: 'evenimente', label: 'Evenimente', path: '/platforma/evenimente', icon: 'calendar', soon: true, dupaConfirmare: true },
     { id: 'materiale', label: 'Materiale și partituri', path: '/platforma/materiale', icon: 'book', soon: true, dupaConfirmare: true },

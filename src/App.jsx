@@ -12,6 +12,10 @@ import DoarStaff from './auth/DoarStaff.jsx'
 import Shell from './platforma/Shell.jsx'
 import { Index, InCurand } from './platforma/pages.jsx'
 import { Profil } from './platforma/DatePropii.jsx'
+import { DoarDirijor } from './platforma/coruri/index.jsx'
+import CoruriMele from './platforma/coruri/CoruriMele.jsx'
+import FormularCor from './platforma/coruri/FormularCor.jsx'
+import PaginaCor from './platforma/coruri/PaginaCor.jsx'
 import { Conturi } from './platforma/Conturi.jsx'
 import { Regiuni } from './platforma/Regiuni.jsx'
 
@@ -73,6 +77,10 @@ export default function App() {
             <Route path="conturi" element={<DoarStaff><Conturi /></DoarStaff>} />
             <Route path="regiuni" element={<DoarStaff doarAdmin><Regiuni /></DoarStaff>} />
             <Route path="profil" element={<Profil />} />
+            <Route path="coruri" element={<DoarDirijor><CoruriMele /></DoarDirijor>} />
+            <Route path="coruri/nou" element={<DoarDirijor><FormularCor key="nou" /></DoarDirijor>} />
+            <Route path="coruri/:id" element={<DoarDirijor><PaginaCor /></DoarDirijor>} />
+            <Route path="coruri/:id/editeaza" element={<DoarDirijor><FormularCor /></DoarDirijor>} />
             <Route path="*" element={<InCurand />} />
           </Route>
         </Routes>

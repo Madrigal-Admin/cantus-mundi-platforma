@@ -126,3 +126,55 @@
   .plx-card { padding: 24px; }
   .plx-urmeaza { position: static; max-width: none; }
 }
+
+/* Coruri: stări, formular, coriști, pagina corului */
+.plx .st { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.plx .st-gri { background: var(--sand); color: var(--muted); }
+.plx .st-galben { background: #fff1d6; color: #7a5200; }
+.plx .st-portocaliu { background: #ffe4d4; color: #8f2a10; }
+.plx .st-verde { background: #e0f1e6; color: #1f6b3a; }
+.plx .st-rosu { background: #f3e3e0; color: #8c1d12; }
+.plx .pl-fir { font-size: 14px; color: var(--muted); margin-bottom: -10px; }
+.plx .pl-head { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-start; }
+.plx .butoane { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.plx textarea { width: 100%; margin: 0; font: inherit; font-size: 16px; padding: 12px 14px; border: 1px solid #d6c4b5; border-radius: 8px; background: #fff; color: var(--ink); resize: vertical; }
+.plx fieldset.bife { border: 0; padding: 0; margin: 0 0 16px; min-width: 0; }
+.plx fieldset.bife legend { font-size: 14px; font-weight: 700; padding: 0; margin-bottom: 8px; }
+.plx .bife-lista { display: flex; flex-wrap: wrap; gap: 8px; }
+.plx .bifa-chip { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #d6c4b5; background: #fff; border-radius: 8px; padding: 8px 12px; font-size: 14px; cursor: pointer; }
+.plx .bifa-chip.on { border-color: var(--accent); background: #fff1ec; }
+.plx .bifa-chip input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+.plx .bifa-chip:focus-within { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+.plx .coristi-cap { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.plx .coristi { display: grid; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.plx .coristi-rand { display: grid; grid-template-columns: 1.1fr 1.1fr 150px 1.7fr 1.3fr .7fr 36px; gap: 8px; align-items: center; min-width: 820px; }
+.plx .coristi-th { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.plx .coristi input { width: 100%; margin: 0; font: inherit; font-size: 15px; padding: 9px 10px; border: 1px solid #d6c4b5; border-radius: 8px; background: #fff; min-width: 0; }
+.plx .coristi input.lipsa { border-color: var(--accent); background: #fff6f2; }
+.plx .coristi-et { display: none; }
+.plx .btn-x { width: 36px; height: 36px; border: 1px solid var(--line); background: #fff; border-radius: 8px; font-size: 20px; line-height: 1; color: var(--muted); cursor: pointer; }
+.plx .btn-x:hover { color: var(--accent); border-color: var(--accent); }
+.plx .coristi-act { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 14px 0 8px; }
+.plx .plx-sectiune > .alert { margin: 14px 0 0; }
+
+.plx .plx-stare { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 16px 20px; }
+.plx .plx-stare p { flex: 1 1 300px; font-size: 15px; }
+.plx .dl { margin: 14px 0 0; display: grid; gap: 10px; }
+.plx .dl-rand { display: grid; grid-template-columns: 170px 1fr; gap: 12px; font-size: 15px; }
+.plx .dl dt { color: var(--muted); }
+.plx .dl dd { margin: 0; }
+.plx .cronologie { list-style: none; margin: 14px 0 0; padding: 0 0 0 16px; border-left: 2px solid var(--line); display: grid; gap: 14px; }
+.plx .cronologie li { display: grid; gap: 2px; font-size: 15px; }
+.plx .cronologie p { color: var(--ink); }
+.plx .cap-sectiune { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+.plx .lista-coruri { list-style: none; margin: 12px 0 0; padding: 0; display: grid; }
+.plx .lista-coruri li { display: flex; gap: 12px; justify-content: space-between; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.plx .plx-formular.formular-lat { flex: 3 1 700px; max-width: none; }
+
+@media (max-width: 900px) {
+  .plx .coristi-th { display: none; }
+  .plx .coristi-rand { grid-template-columns: 1fr 1fr; min-width: 0; background: var(--sand); padding: 12px; border-radius: 10px; }
+  .plx .coristi-et { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+  .plx .dl-rand { grid-template-columns: 1fr; gap: 2px; }
+}

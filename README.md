@@ -19,7 +19,8 @@ Regulile complete (la fiecare modificare, la baza de date, secrete, mentenanță
 - Site public: pagini și secțiuni din Supabase (migrările 0002, 0003). Secțiunile sunt în `src/blocks/index.jsx`, înregistrate în `REGISTRY`.
 - Conturi, roluri, regiuni, județe (migrarea 0004). Rolurile: Admin General, Reprezentant Zonal, Dirijor, Corist.
 - Cont de dirijor și date proprii (migrarea 0006): dirijorul își creează cont (nume, e-mail, parolă, acord), intră imediat fără aprobare și completează „Datele proprii” (județ, localitate, instituție din liste oficiale). Listele SIRUTA (`localitati`) și rețeaua școlară (`institutii`) se încarcă din CSV-uri generate cu `supabase/scripts/pregateste_liste.py`; valorile fixe (funcții, studii, surse) sunt în `liste_valori`.
-- Cont de test: se șterge cu `supabase/scripts/sterge_cont_test.sql` (doar dirijori).
+- Coruri și coriști (migrarea 0007): dirijorul creează corul (ciornă), adaugă coriștii și îl trimite la confirmare (`salveaza_cor`, `trimite_cor`, `retrage_cor`, `sterge_cor`). Paginile sunt în `src/platforma/coruri/`. Ciornele le vede doar dirijorul; coriștii îi văd doar dirijorul, reprezentantul regiunii corului și Admin General. La trimitere se creează o alertă în `notificari` pentru reprezentantul regiunii (sau pentru Admin General, dacă regiunea nu are reprezentant).
+- Cont de test: se șterge cu `supabase/scripts/sterge_cont_test.sql` (doar dirijori; șterge și corurile unde e dirijor principal).
 - Platforma la `/platforma`: un cadru comun, cu meniu pe roluri în `src/platforma/menu.js`. Secțiunile marcate `soon: true` sunt încă neconstruite. Stilul platformei este în `src/platforma.css` (aplicat doar în `.plx`).
 - Culorile site-ului se schimbă din `setari_site` (cheia `design`).
 - `0001_app_info.sql` rămâne doar ca istoric (tabel de verificare a legăturii inițiale).

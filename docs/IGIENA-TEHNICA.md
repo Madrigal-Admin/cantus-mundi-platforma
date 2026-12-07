@@ -36,14 +36,20 @@ Regulile de mai jos se aplică la FIECARE modificare sau funcție nouă. Verific
 - `src/platforma/` – cadrul și paginile panoului (meniu pe roluri în `menu.js`).
 - `src/auth/` – autentificare și protecția paginilor.
 - `src/lib/` – acces la baza de date și funcții comune.
-- `src/components/` – componente comune (antet, subsol, `Combobox`, `BaraSus`).
+- `src/components/` – componente comune (antet, subsol, `Combobox`, `BaraSus`, `Campuri` pentru câmpuri de formular, `CampuriLoc` pentru localitate și instituție).
+- `src/platforma/coruri/` – paginile corurilor (listă, formular, pagina corului).
 - `supabase/migrations/` – schema bazei de date.
 - `supabase/scripts/` – scripturi folosite manual (pregătirea listelor CSV, ștergerea conturilor de test); nu sunt migrări.
 
 ## 5b. Liste oficiale (SIRUTA, rețeaua școlară)
 - Sunt tabele proprii (`localitati`, `institutii`), legate prin codul SIRUTA; aplicația nu depinde de servicii externe la rulare.
 - Reîmprospătare: SIRUTA o dată pe an, rețeaua școlară în septembrie–octombrie. Se rulează `pregateste_liste.py` pe fișierele noi și se importă CSV-urile (actualizare după cheie, nu ștergere: instituțiile adăugate de utilizatori rămân).
-- Dirijorii noi sunt creați cu status „aprobat”; confirmarea vine la nivel de cor (lotul următor).
+- Dirijorii noi sunt creați cu status „aprobat”; confirmarea vine la nivel de cor.
+
+## 5c. Coruri
+- Stările corului: ciornă → în așteptare → (clarificări cerute → în așteptare) → confirmat / respins. Le schimbă doar funcțiile din baza de date, niciodată un `update` direct.
+- Coriștii: fără CNP. Regula „sub 16 ani = e-mailul și numele părintelui” se verifică la trimitere, în baza de date.
+- Câmpurile `sursa` și `id_extern` (pe `coruri` și `coristi`) sunt rezervate importului bazei vechi.
 
 ## 6. Avertismente cunoscute
 - `npm audit` raportează probleme în `vite` și `esbuild` (versiunile 5.x / 0.21). Ele afectează doar serverul de dezvoltare local (`npm run dev`), nu site-ul publicat. Se rezolvă prin actualizarea majoră a lui Vite, planificată o dată pe an (stare la 7 nov 2026: neactualizat).

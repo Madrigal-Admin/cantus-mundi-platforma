@@ -1,41 +1,15 @@
-import { useEffect, useId, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { useAuth, etichetaRol } from '../auth/AuthContext.jsx'
 import BaraSus from '../components/BaraSus.jsx'
-import Combobox from '../components/Combobox.jsx'
-import { colator, detaliuLocalitate, incarcaInstitutii, incarcaJudete, incarcaListe, incarcaLocalitati } from '../lib/liste.js'
+import { Camp, Select, dinListe } from '../components/Campuri.jsx'
+import { ALTA, CampInstitutie, CampLocalitate } from '../components/CampuriLoc.jsx'
+import { incarcaJudete, incarcaListe } from '../lib/liste.js'
+import useListeJudet from '../lib/useListeJudet.js'
 import { imparteNumele } from '../lib/nume.js'
 import { PageHeader } from './pages.jsx'
 
 const TELEFON = /^[0-9 +().-]{7,20}$/
-const ALTA = 'alta'
-
-function Camp({ label, hint, obligatoriu, optional, children }) {
-  const id = useId()
-  return (
-    <div className="camp">
-      <label htmlFor={id}>
-        {label} {obligatoriu && <span className="req" aria-label="obligatoriu">*</span>}
-        {optional && <span className="opt"> · opțional</span>}
-      </label>
-      {children(id)}
-      {hint && <div className="hint">{hint}</div>}
-    </div>
-  )
-}
-
-function Select({ id, value, onChange, optiuni, gol = 'Alege…', disabled }) {
-  return (
-    <select id={id} value={value} onChange={(e) => onChange(e.target.value)} disabled={disabled}>
-      <option value="">{gol}</option>
-      {optiuni.map((o) => (
-        <option key={o.value} value={o.value}>{o.label}</option>
-      ))}
-    </select>
-  )
-}
-
-const dinListe = (valori = []) => valori.map((v) => ({ value: v, label: v }))
 
 function stareInitiala(profil) {
   const { nume, prenume } = profil.prenume ? { nume: profil.nume, prenume: profil.prenume } : imparteNumele(profil.nume)
@@ -65,8 +39,7 @@ function Formular({ prima }) {
   const [f, setF] = useState(() => stareInitiala(profil))
   const [judete, setJudete] = useState([])
   const [liste, setListe] = useState({})
-  const [localitati, setLocalitati] = useState(null) // null = se încarcă
-  const [institutii, setInstitutii] = useState([])
+  const listeJudet = useListeJudet(f.judet, f.localitate)
   const [eroare, setEroare] = useState('')
   const [mesaj, setMesaj] = useState('')
   const [ocupat, setOcupat] = useState(false)
@@ -82,47 +55,8 @@ function Formular({ prima }) {
       .catch(() => setEroare('Listele nu s-au putut încărca. Reîncarcă pagina.'))
   }, [dirijor])
 
-  // Localitățile și instituțiile se încarcă pentru județul ales (cel mult aproximativ 750 de rânduri).
-  useEffect(() => {
-    if (!f.judet) return
-    let activ = true
-    Promise.all([incarcaLocalitati(f.judet), incarcaInstitutii(f.judet)])
-      .then(([l, i]) => {
-        if (!activ) return
-        setLocalitati(l)
-        setInstitutii(i)
-      })
-      .catch(() => activ && setEroare('Listele județului nu s-au putut încărca. Reîncarcă pagina.'))
-    return () => {
-      activ = false
-    }
-  }, [f.judet])
-
-  function schimbaJudet(v) {
-    setLocalitati(null)
-    setInstitutii([])
-    setF((s) => ({ ...s, judet: v, localitate: '', localitateText: '', institutie: '', instDen: '', instTip: '' }))
-  }
-
-  const faraLista = f.judet && localitati && localitati.length === 0 // de exemplu „Internațional”
-  const itemeLocalitati = useMemo(
-    () => (localitati || []).map((l) => ({ key: String(l.siruta), label: l.nume, sub: detaliuLocalitate(l), search: `${l.nume} ${l.nume_parinte || ''}` })),
-    [localitati],
-  )
-  const itemeInstitutii = useMemo(() => {
-    const aleasa = f.localitate
-    return institutii
-      .map((i) => ({
-        key: i.id,
-        label: i.denumire,
-        sub: [i.localitati?.nume || i.localitate_text, i.statut === 'AR' && i.denumire_pj ? `structură a ${i.denumire_pj}` : '', i.validata ? '' : 'adăugată de tine, în verificare']
-          .filter(Boolean)
-          .join(' · '),
-        search: `${i.denumire} ${i.denumire_scurta || ''} ${i.denumire_pj || ''} ${i.localitati?.nume || ''}`,
-        aici: Boolean(aleasa) && String(i.siruta) === aleasa,
-      }))
-      .sort((a, b) => Number(b.aici) - Number(a.aici) || colator.compare(a.label, b.label))
-  }, [institutii, f.localitate])
+  const schimbaJudet = (v) => setF((s) => ({ ...s, judet: v, localitate: '', localitateText: '', institutie: '', instDen: '', instTip: '' }))
+  const faraLista = listeJudet.faraLista
 
   async function salveaza(e) {
     e.preventDefault()
@@ -175,46 +109,19 @@ function Formular({ prima }) {
         <Camp label="Județ" obligatoriu hint="Stabilește reprezentantul tău zonal.">
           {(id) => <Select id={id} value={f.judet} onChange={schimbaJudet} optiuni={judete.map((j) => ({ value: String(j.id), label: j.nume }))} gol="Alege județul" />}
         </Camp>
-        {faraLista ? (
-          <Camp label="Localitate" obligatoriu hint="Pentru județele fără listă: oraș, țară.">
-            {(id) => <input id={id} value={f.localitateText} onChange={(e) => set('localitateText')(e.target.value)} maxLength={100} placeholder="ex: Viena, Austria" />}
-          </Camp>
-        ) : (
-          <Combobox
-            label="Localitate"
-            obligatoriu
-            items={itemeLocalitati}
-            value={f.localitate}
-            onChange={set('localitate')}
-            disabled={!f.judet || localitati === null}
-            placeholder={localitati === null && f.judet ? 'Se încarcă lista…' : 'Scrie primele litere'}
-            hint={f.judet ? 'Din listă, cu căutare (fără diacritice).' : 'Alege întâi județul.'}
-            emptyText="Nicio localitate găsită"
-          />
-        )}
+        <CampLocalitate judet={f.judet} liste={listeJudet} value={f.localitate} text={f.localitateText} onChange={set('localitate')} onText={set('localitateText')} />
       </div>
-      <Combobox
-        label="Instituție / organizație"
-        obligatoriu
-        items={itemeInstitutii}
+      <CampInstitutie
+        judet={f.judet}
+        liste={listeJudet}
         value={f.institutie}
         onChange={set('institutie')}
-        extra={{ key: ALTA, label: 'Altă instituție (nu o găsesc în listă)' }}
-        disabled={!f.judet || localitati === null}
-        placeholder="Scrie o parte din denumire"
-        hint="Din lista unităților de învățământ din județ; cele din localitatea aleasă apar primele. Dacă nu o găsești: „Altă instituție”."
-        emptyText="Nicio instituție găsită. Alege „Altă instituție”."
+        den={f.instDen}
+        tip={f.instTip}
+        onDen={set('instDen')}
+        onTip={set('instTip')}
+        tipuri={liste.tip_institutie}
       />
-      {f.institutie === ALTA && (
-        <div className="rand cutie">
-          <Camp label="Denumirea instituției" obligatoriu hint="O verifică reprezentantul zonal.">
-            {(id) => <input id={id} value={f.instDen} onChange={(e) => set('instDen')(e.target.value)} maxLength={200} />}
-          </Camp>
-          <Camp label="Tipul instituției" obligatoriu>
-            {(id) => <Select id={id} value={f.instTip} onChange={set('instTip')} optiuni={dinListe(liste.tip_institutie)} />}
-          </Camp>
-        </div>
-      )}
       <div className="rand">
         <Camp label="Funcție" obligatoriu hint="Funcția ta la instituția de mai sus.">
           {(id) => <Select id={id} value={f.functie} onChange={set('functie')} optiuni={dinListe(liste.functie)} />}
@@ -280,7 +187,7 @@ function Formular({ prima }) {
         {campuriDirijor}
       </section>
       {acorduri}
-      {eroare && <div className="alert alert-err" role="alert">{eroare}</div>}
+      {(eroare || listeJudet.eroare) && <div className="alert alert-err" role="alert">{eroare || listeJudet.eroare}</div>}
       {mesaj && <div className="alert alert-ok" role="status">{mesaj}</div>}
       <div>
         <button className="btn btn-primary" disabled={ocupat}>{ocupat ? 'Se salvează…' : prima ? 'Salvează și intră în cont' : 'Salvează'}</button>

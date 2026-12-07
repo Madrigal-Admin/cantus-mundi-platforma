@@ -1,0 +1,65 @@
+// Corurile dirijorului: stări, încărcare și utilitare pentru coriști.
+import { supabase } from './supabase.js'
+
+export const STATUS_COR = {
+  ciorna: { eticheta: 'Ciornă', clasa: 'st-gri', text: 'Doar tu o vezi. Când e gata, trimite-o la confirmare.' },
+  in_asteptare: { eticheta: 'În așteptare', clasa: 'st-galben', text: 'Reprezentantul zonal verifică dirijorul, corul și coriștii.' },
+  clarificari: { eticheta: 'Clarificări cerute', clasa: 'st-portocaliu', text: 'Reprezentantul a cerut clarificări. Corectează și retrimite.' },
+  confirmat: { eticheta: 'Confirmat', clasa: 'st-verde', text: 'Corul este confirmat.' },
+  respins: { eticheta: 'Respins', clasa: 'st-rosu', text: 'Cererea a fost respinsă.' },
+}
+
+export const EVENIMENT_COR = {
+  creat: 'Ciornă creată',
+  trimis: 'Trimis la confirmare',
+  retrimis: 'Retrimis după clarificări',
+  retras: 'Cerere retrasă',
+  clarificari: 'Clarificări cerute',
+  confirmat: 'Confirmat',
+  respins: 'Respins',
+  mesaj: 'Mesaj',
+}
+
+export const editabil = (status) => status === 'ciorna' || status === 'clarificari'
+
+// Sub 16 ani azi (data în format AAAA-LL-ZZ). Aceeași regulă ca în baza de date.
+export function sub16(data) {
+  if (!data) return false
+  const n = new Date(`${data}T00:00:00`)
+  if (Number.isNaN(n.getTime())) return false
+  const prag = new Date()
+  prag.setHours(0, 0, 0, 0)
+  prag.setFullYear(prag.getFullYear() - 16)
+  return n > prag
+}
+
+export const formatData = (d) => (d ? new Date(d).toLocaleDateString('ro-RO', { day: 'numeric', month: 'long', year: 'numeric' }) : '')
+export const formatDataOra = (d) =>
+  d ? new Date(d).toLocaleString('ro-RO', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''
+
+export async function incarcaCoruriMele() {
+  const { data, error } = await supabase
+    .from('coruri')
+    .select('id, denumire, tip_formatie, status, trimis_la, actualizat_la, judete(nume), localitati(nume), localitate_text, coristi(count)')
+    .order('actualizat_la', { ascending: false })
+  if (error) throw error
+  return data || []
+}
+
+export async function incarcaCor(id) {
+  const { data, error } = await supabase
+    .from('coruri')
+    .select('*, judete(nume), localitati(nume), institutii(denumire, validata), coristi(*), istoric_cor(id, tip, text, creat_la)')
+    .eq('id', id)
+    .maybeSingle()
+  if (error) throw error
+  if (data) {
+    data.coristi = (data.coristi || []).filter((c) => c.stare !== 'scos').sort((a, b) => (a.adaugat_la < b.adaugat_la ? -1 : 1))
+    data.istoric_cor = (data.istoric_cor || []).sort((a, b) => a.id - b.id)
+  }
+  return data
+}
+
+// „Corul „Armonia””, „Ansamblul coral „Lyra””; pentru „Altă formație” doar numele între ghilimele.
+const ARTICULAT = { Cor: 'Corul', 'Ansamblu coral': 'Ansamblul coral', 'Grup vocal': 'Grupul vocal' }
+export const numeCor = (tip, denumire) => (denumire ? `${ARTICULAT[tip] ? ARTICULAT[tip] + ' ' : ''}„${denumire}”` : '')
