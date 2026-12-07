@@ -63,6 +63,8 @@ export function AuthProvider({ children }) {
     loading,
     esteAdmin: profil?.rol === 'admin_general' && profil?.status === 'aprobat',
     esteReprezentant: profil?.rol === 'reprezentant_zonal' && profil?.status === 'aprobat',
+    // Dirijorul nou intră în platformă abia după ce își completează datele proprii.
+    trebuieDate: profil?.rol === 'dirijor' && !profil?.date_complete,
     reincarca: () => incarcaProfil(session?.user?.id),
     iesire: () => supabase.auth.signOut(),
   }

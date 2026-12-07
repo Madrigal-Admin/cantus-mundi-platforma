@@ -15,6 +15,8 @@ export const ICONS = {
   sliders: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
   bell: 'M6 17V11a6 6 0 1 1 12 0v6l2 2H4zM10 21h4',
+  cap: 'M2 9l10-5 10 5-10 5zM6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5',
+  lock: 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4',
 }
 
 const acasa = { id: 'acasa', label: 'Prezentare generală', path: '/platforma', icon: 'home', end: true }
@@ -26,7 +28,7 @@ export const MENIURI = {
       grup: 'Platformă',
       items: [
         { id: 'dashboard', label: 'Dashboard și statistici', path: '/platforma/dashboard', icon: 'chart', soon: true },
-        { id: 'conturi', label: 'Conturi și aprobări', path: '/platforma/conturi', icon: 'users', badge: 'pending' },
+        { id: 'conturi', label: 'Conturi și aprobări', path: '/platforma/conturi', icon: 'users' },
         { id: 'regiuni', label: 'Regiuni și județe', path: '/platforma/regiuni', icon: 'pin' },
         { id: 'coruri', label: 'Coruri', path: '/platforma/coruri', icon: 'music', soon: true },
         { id: 'evenimente', label: 'Evenimente și înscrieri', path: '/platforma/evenimente', icon: 'calendar', soon: true },
@@ -49,7 +51,7 @@ export const MENIURI = {
       grup: 'Regiunea mea',
       items: [
         { id: 'dashboard', label: 'Statistici regiune', path: '/platforma/dashboard', icon: 'chart', soon: true },
-        { id: 'conturi', label: 'Conturi de aprobat', path: '/platforma/conturi', icon: 'users', badge: 'pending' },
+        { id: 'conturi', label: 'Conturi de aprobat', path: '/platforma/conturi', icon: 'users' },
         { id: 'coruri', label: 'Corurile regiunii', path: '/platforma/coruri', icon: 'music', soon: true },
         { id: 'evenimente', label: 'Calendar și înscrieri', path: '/platforma/evenimente', icon: 'calendar', soon: true },
         { id: 'adeverinte', label: 'Documente GDPR și adeverințe', path: '/platforma/adeverinte', icon: 'file', soon: true },
@@ -59,15 +61,10 @@ export const MENIURI = {
   ],
   dirijor: [
     acasa,
-    {
-      grup: 'Activitatea mea',
-      items: [
-        { id: 'coruri', label: 'Corurile mele', path: '/platforma/coruri', icon: 'music', soon: true },
-        { id: 'corist', label: 'Coriști', path: '/platforma/corist', icon: 'users', soon: true },
-        { id: 'evenimente', label: 'Evenimente și înscrieri', path: '/platforma/evenimente', icon: 'calendar', soon: true },
-        { id: 'materiale', label: 'Materiale și cursuri', path: '/platforma/materiale', icon: 'book', soon: true },
-      ],
-    },
+    { id: 'coruri', label: 'Corurile mele', path: '/platforma/coruri', icon: 'music', soon: true },
+    { id: 'cursuri', label: 'Cursuri de formare', path: '/platforma/cursuri', icon: 'cap', soon: true },
+    { id: 'evenimente', label: 'Evenimente', path: '/platforma/evenimente', icon: 'calendar', soon: true, dupaConfirmare: true },
+    { id: 'materiale', label: 'Materiale și partituri', path: '/platforma/materiale', icon: 'book', soon: true, dupaConfirmare: true },
   ],
   corist: [
     acasa,
@@ -84,6 +81,7 @@ export const MENIURI = {
 
 export const DESCRIERI = {
   dashboard: 'Statistici filtrabile pe regiune, județ, mediu urban/rural, ciclu școlar, vârstă, mărimea corului, nivel de pregătire, structură vocală și repertoriu.',
+  cursuri: 'Cursurile de formare organizate de Cantus Mundi, cu înscriere direct din cont.',
   coruri: 'Înregistrarea și confirmarea corurilor, dirijori principali și secundari, istoricul fiecărui cor.',
   corist: 'Lista coriștilor din fiecare cor, adăugați manual de dirijor, cu trimiterea linkului GDPR către corist sau părinte.',
   evenimente: 'Calendarul evenimentelor importate din Hub-ul Madrigal, sesiuni de înscriere, statusuri și prezență.',

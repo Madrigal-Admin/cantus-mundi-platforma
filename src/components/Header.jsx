@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { SmartLink } from '../lib/format.jsx'
 import { useSite } from './SiteContext.jsx'
 import { useAuth } from '../auth/AuthContext.jsx'
+import { numeAfisat } from '../lib/nume.js'
 
 export default function Header() {
   const { settings } = useSite()
@@ -58,7 +59,7 @@ export default function Header() {
             {user ? (
               <>
                 <SmartLink href="/platforma/profil" className="account-name" onClick={() => setOpen(false)}>
-                  {profil?.nume || user.email}
+                  {numeAfisat(profil) || user.email}
                 </SmartLink>
                 <SmartLink href="/platforma" className="btn btn-primary btn-small" onClick={() => setOpen(false)}>
                   Platforma

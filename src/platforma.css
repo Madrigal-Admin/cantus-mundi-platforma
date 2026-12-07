@@ -1,0 +1,128 @@
+/* Platforma Cantus Mundi: cadrul comun (bara de sus, meniul lateral închis la culoare, formulare, carduri).
+   Tot ce e aici se aplică doar în interiorul .plx, ca să nu schimbe site-ul public. */
+.plx {
+  --bg: #fbf6f0; --card: #fff; --side: #2a1d19; --side-2: #3a2a25;
+  font-family: 'Figtree', 'Inter', system-ui, sans-serif;
+  background: var(--bg); min-height: 100vh; display: flex; flex-wrap: wrap; color: var(--ink);
+}
+.plx h1, .plx h2, .plx h3 { font-family: inherit; }
+.plx .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+.plx .th { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.plx .lk { color: var(--accent); text-decoration: underline; font-weight: 600; }
+.plx .muted { font-size: 15px; }
+.plx .sub { font-size: 16px; font-weight: 400; margin: 8px 0 0; color: var(--muted); }
+.plx .btn { border-radius: 8px; font-family: inherit; text-transform: none; letter-spacing: 0; font-size: 15px; font-weight: 700; padding: 13px 22px; text-align: center; }
+.plx .btn-small { padding: 8px 14px; font-size: 14px; }
+.plx .btn-lat { display: block; width: 100%; margin-top: 8px; }
+.plx .btn-outline { border-color: var(--line); background: #fff; }
+.plx .chip { font-family: inherit; }
+.plx .table { border-radius: 10px; }
+
+/* Formulare */
+.plx .camp { display: grid; gap: 6px; margin-bottom: 16px; position: relative; align-content: start; }
+.plx .camp label { font-size: 14px; font-weight: 700; }
+.plx .camp input, .plx .camp select { margin: 0; width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border: 1px solid #d6c4b5; border-radius: 8px; background: #fff; color: var(--ink); }
+.plx .camp input:disabled, .plx .camp select:disabled { background: var(--sand); color: var(--muted); }
+.plx .req { color: var(--accent); }
+.plx .opt { font-weight: 400; color: var(--muted); }
+.plx .hint { font-size: 13px; color: var(--muted); }
+.plx .rand { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 20px; }
+.plx .cutie { background: var(--sand); border-radius: 10px; padding: 16px 16px 0; margin-bottom: 16px; }
+.plx .bifa { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.5; margin-bottom: 14px; cursor: pointer; }
+.plx .bifa input { width: 18px; height: 18px; margin: 2px 0 0; flex: 0 0 18px; accent-color: var(--accent); }
+.plx .form-links { margin-top: 18px; font-size: 14px; color: var(--muted); text-align: center; }
+.plx .alert { margin: 0 0 16px; }
+
+/* Listă cu căutare */
+.plx .cb-lista { position: absolute; top: 100%; left: 0; right: 0; z-index: 20; margin: 4px 0 0; padding: 4px; list-style: none; background: #fff; border: 1px solid #d6c4b5; border-radius: 10px; box-shadow: 0 12px 28px rgba(58,42,37,.16); max-height: 280px; overflow-y: auto; }
+.plx .cb-opt { display: flex; flex-direction: column; gap: 1px; padding: 9px 12px; border-radius: 6px; cursor: pointer; font-size: 15px; }
+.plx .cb-opt[aria-selected="true"] { background: var(--peach); }
+.plx .cb-opt.ales { font-weight: 700; }
+.plx .cb-opt.extra { border-top: 1px solid var(--line); margin-top: 4px; font-weight: 700; color: var(--deep); }
+.plx .cb-sub { font-size: 12px; color: var(--muted); }
+.plx .cb-gol { padding: 10px 12px; color: var(--muted); font-size: 14px; }
+
+/* Pagini de cont (autentificare, creare cont, date proprii la primul acces) */
+.plx:has(.plx-bara) { display: block; }
+.plx-bara { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 32px; background: #fff; border-bottom: 1px solid var(--line); }
+.plx-bara img { height: 40px; width: auto; }
+.plx-bara-dr { font-size: 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.plx-cont { max-width: 1040px; margin: 0 auto; padding: 48px 24px 72px; display: flex; justify-content: center; }
+.plx-cont-rand { display: flex; flex-wrap: wrap; gap: 24px; width: 100%; align-items: flex-start; justify-content: center; }
+.plx-card { flex: 1 1 400px; max-width: 520px; padding: 32px; }
+.plx-cont > .plx-card { width: 100%; }
+.plx-card h1 { font-size: 30px; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; margin: 6px 0 0; }
+.plx-card form { margin-top: 24px; }
+.plx-card > .rich { margin: 16px 0; }
+.plx-card > .rich p { font-size: 16px; }
+.plx-info { flex: 1 1 280px; max-width: 360px; display: grid; gap: 14px; }
+.plx-info p { font-size: 14px; color: var(--muted); line-height: 1.55; }
+.plx .card-galben { background: #fff6e3; border-color: #ecd49a; }
+
+.plx-prima { max-width: 1120px; margin: 0 auto; padding: 36px 24px 72px; display: grid; gap: 22px; }
+.plx-prima h1 { font-size: 34px; line-height: 1.1; font-weight: 800; letter-spacing: -.03em; margin-top: 6px; }
+.plx-prima-rand { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.plx-formular { flex: 2 1 560px; display: grid; gap: 20px; min-width: 0; }
+.plx-sectiune h2 { font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+.plx-sectiune > .sub { margin-bottom: 20px; }
+.plx-sectiune > h2 + .camp, .plx-sectiune > h2 + .bifa { margin-top: 14px; }
+.plx-urmeaza { flex: 1 1 280px; max-width: 360px; position: sticky; top: 24px; }
+.plx-urmeaza ul { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 12px; font-size: 14px; }
+.plx-urmeaza li { display: flex; gap: 10px; align-items: flex-start; }
+.plx-urmeaza .nota { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
+.plx-pasi { display: flex; flex-wrap: wrap; gap: 8px 28px; list-style: none; margin: 0; padding: 14px 20px; font-size: 14px; font-weight: 700; color: var(--muted); }
+.plx-pasi li { display: flex; align-items: center; gap: 8px; }
+.plx-pasi .curent { color: var(--ink); }
+.plx .nr { display: inline-grid; place-items: center; width: 24px; height: 24px; flex: 0 0 24px; border-radius: 50%; background: var(--sand); color: var(--muted); font-size: 12px; font-weight: 800; }
+.plx .nr.ok, .plx .gata .nr { background: #e0f1e6; color: #1f6b3a; }
+.plx .nr.cur, .plx .curent .nr { background: var(--accent); color: #fff; }
+
+/* Cadrul platformei: meniu lateral închis la culoare */
+.plx .pl-side { flex: 0 0 272px; background: var(--side); color: #f3e6dc; padding: 22px 14px; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.plx .pl-logo { padding: 0 10px 14px; }
+.plx .pl-logo img { height: 36px; width: auto; filter: brightness(0) invert(1); }
+.plx .pl-role { margin: 0 10px 14px; width: fit-content; background: var(--side-2); color: #f9c9b8; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 4px 12px; }
+.plx .pl-side nav a, .plx .pl-user > a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; font-size: 15px; font-weight: 600; color: #f3e6dc; }
+.plx .pl-side nav a:hover, .plx .pl-user > a:hover { background: var(--side-2); opacity: 1; }
+.plx .pl-side a.on { background: var(--accent); color: #fff; }
+.plx .pl-ic { width: 18px; height: 18px; flex: 0 0 18px; }
+.plx .pl-tag { margin-left: auto; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #d9b9a8; border: 1px solid #5a443b; border-radius: 999px; padding: 2px 7px; white-space: nowrap; }
+.plx .pl-grp { width: 100%; display: flex; justify-content: space-between; background: none; border: 0; cursor: pointer; font: inherit; padding: 18px 12px 6px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #b99a8b; }
+.plx .pl-user { margin-top: auto; border-top: 1px solid #4a372f; padding-top: 10px; display: grid; gap: 2px; }
+.plx .pl-av { display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 32px; border-radius: 50%; background: var(--peach); color: var(--deep); font-size: 12px; font-weight: 800; }
+.plx .pl-nume { display: grid; line-height: 1.25; overflow-wrap: anywhere; }
+.plx .pl-nume small { font-size: 12px; font-weight: 400; opacity: .75; }
+.plx .pl-viewas { display: block; padding: 4px 12px 8px; font-size: 12px; font-weight: 700; color: #b99a8b; }
+.plx .pl-viewas select { display: block; width: 100%; margin-top: 4px; font: inherit; font-size: 14px; padding: 8px; border: 1px solid #5a443b; border-radius: 6px; background: var(--side-2); color: #f3e6dc; }
+.plx .pl-out { margin: 4px 12px 0; background: none; border: 0; padding: 8px 0; color: #f9c9b8; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; text-align: left; text-decoration: underline; }
+.plx .pl-toggle { display: none; width: 100%; background: var(--side); color: #fff; border: 0; padding: 14px 20px; font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+.plx .pl-main { flex: 999 1 560px; min-width: 0; padding: 36px 40px 56px; display: flex; flex-direction: column; gap: 22px; }
+.plx .pl-head h1 { font-size: 34px; line-height: 1.08; font-weight: 800; letter-spacing: -.03em; }
+.plx .pl-head p { margin-top: 8px; color: var(--muted); font-size: 16px; }
+.plx .pl-preview { background: #fff1d6; border: 1px solid #ecd49a; border-radius: 8px; padding: 12px 16px; font-size: 14px; }
+.plx .pl-cards { display: flex; flex-wrap: wrap; gap: 16px; }
+.plx .pl-card { flex: 1 1 200px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px; color: var(--muted); font-size: 14px; }
+.plx .pl-card .n { font-size: 40px; font-weight: 800; letter-spacing: -.03em; color: var(--accent); line-height: 1; margin-bottom: 8px; }
+.plx .pl-help { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; font-size: 14px; }
+.plx .pl-help summary { cursor: pointer; font-weight: 700; }
+.plx .pl-help p { margin-top: 8px; color: var(--muted); line-height: 1.5; }
+.plx .plx-formular { flex: none; max-width: 760px; }
+
+/* Acasă dirijor */
+.plx-primul { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; justify-content: space-between; background: #fff1e8; border-color: #f6c7b0; }
+.plx-primul h2 { font-size: 22px; font-weight: 800; }
+.plx-primul p { margin-top: 6px; max-width: 560px; color: var(--ink); font-size: 15px; }
+.plx-lista-pasi { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 14px; }
+.plx-lista-pasi li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; }
+.plx-doua { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.plx-rz { display: grid; gap: 2px; margin-top: 12px; font-size: 15px; }
+
+@media (max-width: 900px) {
+  .plx .pl-toggle { display: block; }
+  .plx .pl-side { display: none; flex-basis: 100%; position: static; height: auto; }
+  .plx .pl-side.open { display: flex; }
+  .plx .pl-main { padding: 24px 20px 40px; }
+  .plx-bara { padding: 12px 18px; }
+  .plx-card { padding: 24px; }
+  .plx-urmeaza { position: static; max-width: none; }
+}

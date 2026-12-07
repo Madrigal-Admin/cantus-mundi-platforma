@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
-import { useAuth, ROLURI, STATUSURI, etichetaRol, esteRolAdmin } from '../auth/AuthContext.jsx'
+import { useAuth, etichetaRol } from '../auth/AuthContext.jsx'
+import AcasaDirijor from './AcasaDirijor.jsx'
 import { DESCRIERI, MENIURI, menuPentru } from './menu.js'
 
 export function PageHeader({ titlu, text, children }) {
@@ -21,28 +22,27 @@ export function PageHeader({ titlu, text, children }) {
 
 export function Acasa() {
   const { profil, esteAdmin } = useAuth()
-  const [n, setN] = useState({ pending: 0, aprobati: 0, regiuni: 0 })
+  const [n, setN] = useState({ dirijori: 0, coristi: 0, regiuni: 0 })
 
   useEffect(() => {
     Promise.all([
-      supabase.from('profile').select('id', { count: 'exact', head: true }).eq('status', 'in_asteptare').in('rol', ['dirijor', 'corist']),
-      supabase.from('profile').select('id', { count: 'exact', head: true }).eq('status', 'aprobat').in('rol', ['dirijor', 'corist']),
+      supabase.from('profile').select('id', { count: 'exact', head: true }).eq('rol', 'dirijor'),
+      supabase.from('profile').select('id', { count: 'exact', head: true }).eq('rol', 'corist'),
       supabase.from('regiuni').select('id', { count: 'exact', head: true }),
-    ]).then(([a, b, c]) => setN({ pending: a.count || 0, aprobati: b.count || 0, regiuni: c.count || 0 }))
+    ]).then(([a, b, c]) => setN({ dirijori: a.count || 0, coristi: b.count || 0, regiuni: c.count || 0 }))
   }, [])
 
-  const prenume = (profil?.nume || '').split(' ')[0]
   return (
     <>
-      <PageHeader titlu={`Bun venit${prenume ? ', ' + prenume : ''}`} text={`${etichetaRol(profil.rol)}. Imaginea de ansamblu a platformei.`} />
+      <PageHeader titlu={`Bun venit${profil?.prenume ? ', ' + profil.prenume : ''}`} text={`${etichetaRol(profil.rol)}. Imaginea de ansamblu a platformei.`} />
       <section className="pl-cards">
         <Link to="/platforma/conturi" className="pl-card">
-          <div className="n">{n.pending}</div>
-          <div>conturi de utilizatori de aprobat</div>
+          <div className="n">{n.dirijori}</div>
+          <div>dirijori cu cont</div>
         </Link>
         <div className="pl-card">
-          <div className="n">{n.aprobati}</div>
-          <div>utilizatori aprobați</div>
+          <div className="n">{n.coristi}</div>
+          <div>coriști cu cont</div>
         </div>
         {esteAdmin && (
           <Link to="/platforma/regiuni" className="pl-card">
@@ -60,8 +60,8 @@ export function Acasa() {
 export function Index() {
   const { profil, esteAdmin, esteReprezentant } = useAuth()
   if (esteAdmin || esteReprezentant) return <Acasa />
-  const rol = profil.status === 'aprobat' || !esteRolAdmin(profil.rol) ? profil.rol : 'dirijor'
-  const prima = menuPentru(rol).find((e) => e.grup)?.items[0]?.path || '/platforma/profil'
+  if (profil.rol === 'dirijor') return <AcasaDirijor />
+  const prima = menuPentru('corist').find((e) => e.grup)?.items[0]?.path || '/platforma/profil'
   return <Navigate to={prima} replace />
 }
 
@@ -73,41 +73,10 @@ export function InCurand() {
   return (
     <>
       <PageHeader titlu={titlu} text="Această secțiune se construiește într-una din etapele următoare." />
-      <div className="alert alert-info">{DESCRIERI[id] || 'Detalii în curând.'}</div>
-    </>
-  )
-}
-
-export function Profil() {
-  const { profil, user, reincarca } = useAuth()
-  const [f, setF] = useState({ nume: '', telefon: '', localitate: '', institutie: '' })
-  const [mesaj, setMesaj] = useState('')
-  useEffect(() => {
-    if (profil) setF({ nume: profil.nume || '', telefon: profil.telefon || '', localitate: profil.localitate || '', institutie: profil.institutie || '' })
-  }, [profil])
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
-
-  async function salveaza(e) {
-    e.preventDefault()
-    setMesaj('')
-    const { error } = await supabase.from('profile').update(f).eq('id', user.id)
-    if (error) return setMesaj('Nu s-au putut salva modificările.')
-    await reincarca()
-    setMesaj('Modificările au fost salvate.')
-  }
-
-  return (
-    <>
-      <PageHeader titlu="Profilul meu" text={`${ROLURI[profil.rol]} · ${STATUSURI[profil.status]}`} />
-      <form className="form pl-form" onSubmit={salveaza}>
-        <label>E-mail (nu se poate schimba aici)<input value={profil.email} disabled /></label>
-        <label>Nume și prenume<input value={f.nume} onChange={set('nume')} required /></label>
-        <label>Telefon<input value={f.telefon} onChange={set('telefon')} /></label>
-        <label>Localitate<input value={f.localitate} onChange={set('localitate')} /></label>
-        <label>Școala sau instituția<input value={f.institutie} onChange={set('institutie')} /></label>
-        {mesaj && <div className="alert alert-info" role="status">{mesaj}</div>}
-        <button className="btn btn-primary">Salvează</button>
-      </form>
+      <div className="alert alert-info">
+        {DESCRIERI[id] || 'Detalii în curând.'}
+        {gasit?.dupaConfirmare && <p>Se deblochează după ce reprezentantul zonal îți confirmă corul.</p>}
+      </div>
     </>
   )
 }

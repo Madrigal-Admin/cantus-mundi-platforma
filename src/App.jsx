@@ -5,12 +5,13 @@ import { fetchSettings } from './lib/content.js'
 import { SiteContext } from './components/SiteContext.jsx'
 import Layout from './components/Layout.jsx'
 import { PageView, NewsArticle, NotFound } from './pages/Pages.jsx'
-import { Login, Inregistrare, Resetare, ParolaNoua } from './pages/cont/Cont.jsx'
+import { ContLayout, Login, Inregistrare, Resetare, ParolaNoua } from './pages/cont/Cont.jsx'
 import { AuthProvider } from './auth/AuthContext.jsx'
 import Protejat from './auth/Protejat.jsx'
 import DoarStaff from './auth/DoarStaff.jsx'
 import Shell from './platforma/Shell.jsx'
-import { Index, InCurand, Profil } from './platforma/pages.jsx'
+import { Index, InCurand } from './platforma/pages.jsx'
+import { Profil } from './platforma/DatePropii.jsx'
 import { Conturi } from './platforma/Conturi.jsx'
 import { Regiuni } from './platforma/Regiuni.jsx'
 
@@ -54,12 +55,16 @@ export default function App() {
           <Route element={<Layout />}>
             <Route index element={<PageView slug="acasa" />} />
             <Route path="noutati/:slug" element={<NewsArticle />} />
-            <Route path="cont" element={<Login />} />
-            <Route path="cont/nou" element={<Inregistrare />} />
-            <Route path="cont/resetare" element={<Resetare />} />
-            <Route path="cont/parola-noua" element={<ParolaNoua />} />
             <Route path=":slug" element={<PageView />} />
             <Route path="*" element={<NotFound />} />
+          </Route>
+
+          {/* Pagini de cont: cadru propriu, fără meniul site-ului */}
+          <Route path="cont" element={<ContLayout />}>
+            <Route index element={<Login />} />
+            <Route path="nou" element={<Inregistrare />} />
+            <Route path="resetare" element={<Resetare />} />
+            <Route path="parola-noua" element={<ParolaNoua />} />
           </Route>
 
           {/* Platforma (cu autentificare), același cadru pentru toate rolurile */}

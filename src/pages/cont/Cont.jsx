@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase.js'
 import { SITE_URL } from '../../lib/config.js'
 import { useAuth } from '../../auth/AuthContext.jsx'
+import BaraSus from '../../components/BaraSus.jsx'
 
 const mesajEroare = (e) => {
   const m = (e?.message || '').toLowerCase()
@@ -14,22 +15,33 @@ const mesajEroare = (e) => {
   return e?.message || 'A apărut o eroare. Încearcă din nou.'
 }
 
-function Pagina({ eyebrow = 'Platforma Cantus Mundi', titlu, children }) {
+// Cadrul paginilor de cont: sigla sus și un card în mijloc (fără meniul site-ului).
+export function ContLayout() {
+  const { pathname } = useLocation()
+  const pagina = pathname.replace(/\/$/, '')
+  return (
+    <div className="plx">
+      <BaraSus>
+        {pagina === '/cont' ? <Link className="lk" to="/cont/nou">Creează cont de dirijor</Link> : <Link className="lk" to="/cont">Intră în cont</Link>}
+      </BaraSus>
+      <main className="plx-cont">
+        <Outlet />
+      </main>
+    </div>
+  )
+}
+
+function Card({ eyebrow = 'Platforma Cantus Mundi', titlu, sub, children }) {
   useEffect(() => {
     document.title = `${titlu} · Cantus Mundi`
   }, [titlu])
   return (
-    <>
-      <section className="page-hero">
-        <div className="container">
-          <div className="eyebrow">{eyebrow}</div>
-          <h1 className="title">{titlu}</h1>
-        </div>
-      </section>
-      <section className="section">
-        <div className="container narrow">{children}</div>
-      </section>
-    </>
+    <section className="card plx-card">
+      <div className="eyebrow">{eyebrow}</div>
+      <h1>{titlu}</h1>
+      {sub && <p className="sub">{sub}</p>}
+      {children}
+    </section>
   )
 }
 
@@ -54,95 +66,99 @@ export function Login() {
   }
 
   return (
-    <Pagina titlu="Contul meu">
-      <form className="form" onSubmit={trimite}>
-        <label>
-          E-mail
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
-        </label>
-        <label>
-          Parolă
-          <input type="password" value={parola} onChange={(e) => setParola(e.target.value)} required autoComplete="current-password" />
-        </label>
+    <Card titlu="Contul meu" sub="Intră în platformă cu adresa de e-mail și parola ta.">
+      <form onSubmit={trimite}>
+        <div className="camp">
+          <label htmlFor="email">E-mail</label>
+          <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+        </div>
+        <div className="camp">
+          <label htmlFor="parola">Parolă</label>
+          <input id="parola" type="password" value={parola} onChange={(e) => setParola(e.target.value)} required autoComplete="current-password" />
+        </div>
         {eroare && <div className="alert alert-err" role="alert">{eroare}</div>}
-        <button className="btn btn-primary" disabled={ocupat}>{ocupat ? 'Se verifică…' : 'Intră în cont'}</button>
+        <button className="btn btn-primary btn-lat" disabled={ocupat}>{ocupat ? 'Se verifică…' : 'Intră în cont'}</button>
       </form>
       <p className="form-links">
-        <Link to="/cont/resetare">Ai uitat parola?</Link> · <Link to="/cont/nou">Creează cont de dirijor</Link>
+        <Link className="lk" to="/cont/resetare">Ai uitat parola?</Link> · <Link className="lk" to="/cont/nou">Creează cont de dirijor</Link>
       </p>
-    </Pagina>
+    </Card>
   )
 }
 
 export function Inregistrare() {
-  const [judete, setJudete] = useState([])
-  const [f, setF] = useState({ nume: '', email: '', parola: '', telefon: '', judet_id: '', localitate: '', institutie: '', acord: false })
+  const navigate = useNavigate()
+  const [f, setF] = useState({ nume: '', email: '', parola: '', acord: false })
   const [eroare, setEroare] = useState('')
   const [gata, setGata] = useState(false)
   const [ocupat, setOcupat] = useState(false)
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
 
-  useEffect(() => {
-    supabase.from('judete').select('id, nume').order('nume').then(({ data }) => setJudete(data || []))
-  }, [])
-
   async function trimite(e) {
     e.preventDefault()
     setEroare('')
+    if (f.nume.trim().split(/\s+/).length < 2) return setEroare('Scrie numele și prenumele.')
     if (f.parola.length < 8) return setEroare('Parola trebuie să aibă cel puțin 8 caractere.')
-    if (!f.acord) return setEroare('Trebuie să accepți termenii și politica de confidențialitate.')
+    if (!f.acord) return setEroare('Trebuie să accepți Termenii de utilizare și Nota de informare.')
     setOcupat(true)
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email: f.email.trim(),
       password: f.parola,
-      options: {
-        emailRedirectTo: `${SITE_URL}/cont`,
-        data: { nume: f.nume.trim(), telefon: f.telefon.trim(), judet_id: f.judet_id, localitate: f.localitate.trim(), institutie: f.institutie.trim() },
-      },
+      options: { emailRedirectTo: `${SITE_URL}/platforma`, data: { nume: f.nume.trim(), acord_termeni: 'true' } },
     })
     setOcupat(false)
     if (error) return setEroare(mesajEroare(error))
+    if (data.session) return navigate('/platforma') // când proiectul nu cere confirmarea e-mailului
     setGata(true)
   }
 
   if (gata)
     return (
-      <Pagina titlu="Verifică-ți e-mailul">
+      <Card eyebrow="Cont nou" titlu="Verifică-ți e-mailul">
         <p className="rich">
-          Ți-am trimis un e-mail la <strong>{f.email}</strong>. Deschide-l și apasă pe linkul de confirmare. După confirmare, contul tău
-          va fi verificat de reprezentantul Cantus Mundi din județul tău, iar tu vei primi acces complet după aprobare.
+          Ți-am trimis un e-mail la <strong>{f.email}</strong>. Deschide-l și apasă pe linkul de confirmare. După confirmare treci direct la
+          datele tale de dirijor, iar contul se activează imediat, fără aprobare.
         </p>
-        <Link className="btn btn-primary mt" to="/cont">Mergi la autentificare</Link>
-      </Pagina>
+        <Link className="btn btn-primary btn-lat" to="/cont">Mergi la autentificare</Link>
+      </Card>
     )
 
   return (
-    <Pagina titlu="Creează cont de dirijor">
-      <form className="form" onSubmit={trimite}>
-        <label>Nume și prenume<input value={f.nume} onChange={set('nume')} required autoComplete="name" /></label>
-        <label>E-mail<input type="email" value={f.email} onChange={set('email')} required autoComplete="email" /></label>
-        <label>Parolă (minimum 8 caractere)<input type="password" value={f.parola} onChange={set('parola')} required minLength={8} autoComplete="new-password" /></label>
-        <label>Telefon<input type="tel" value={f.telefon} onChange={set('telefon')} autoComplete="tel" /></label>
-        <label>
-          Județ
-          <select value={f.judet_id} onChange={set('judet_id')} required>
-            <option value="">Alege județul</option>
-            {judete.map((j) => (
-              <option key={j.id} value={j.id}>{j.nume}</option>
-            ))}
-          </select>
-        </label>
-        <label>Localitate<input value={f.localitate} onChange={set('localitate')} required /></label>
-        <label>Școala sau instituția<input value={f.institutie} onChange={set('institutie')} /></label>
-        <label className="check">
-          <input type="checkbox" checked={f.acord} onChange={set('acord')} />
-          <span>Sunt de acord cu <Link to="/termeni-si-conditii">termenii</Link> și cu <Link to="/confidentialitate">politica de confidențialitate</Link>.</span>
-        </label>
-        {eroare && <div className="alert alert-err" role="alert">{eroare}</div>}
-        <button className="btn btn-primary" disabled={ocupat}>{ocupat ? 'Se creează…' : 'Creează cont'}</button>
-      </form>
-      <p className="form-links">Ai deja cont? <Link to="/cont">Intră în cont</Link></p>
-    </Pagina>
+    <div className="plx-cont-rand">
+      <Card eyebrow="Cont nou" titlu="Creează cont de dirijor" sub="Durează un minut. Contul se activează imediat, fără aprobare.">
+        <form onSubmit={trimite}>
+          <div className="camp">
+            <label htmlFor="nume">Nume și prenume <span className="req" aria-label="obligatoriu">*</span></label>
+            <input id="nume" value={f.nume} onChange={set('nume')} required autoComplete="name" />
+          </div>
+          <div className="camp">
+            <label htmlFor="email">E-mail <span className="req" aria-label="obligatoriu">*</span></label>
+            <input id="email" type="email" value={f.email} onChange={set('email')} required autoComplete="email" />
+            <div className="hint">Îți trimitem un link de confirmare.</div>
+          </div>
+          <div className="camp">
+            <label htmlFor="parola">Parolă <span className="req" aria-label="obligatoriu">*</span></label>
+            <input id="parola" type="password" value={f.parola} onChange={set('parola')} required minLength={8} autoComplete="new-password" />
+            <div className="hint">Minimum 8 caractere.</div>
+          </div>
+          <label className="bifa">
+            <input type="checkbox" checked={f.acord} onChange={set('acord')} />
+            <span>
+              Am citit <a className="lk" href="/termeni-si-conditii" target="_blank" rel="noopener noreferrer">Termenii de utilizare</a> și{' '}
+              <a className="lk" href="/confidentialitate" target="_blank" rel="noopener noreferrer">Nota de informare</a>.
+            </span>
+          </label>
+          {eroare && <div className="alert alert-err" role="alert">{eroare}</div>}
+          <button className="btn btn-primary btn-lat" disabled={ocupat}>{ocupat ? 'Se creează…' : 'Creează cont'}</button>
+        </form>
+        <p className="form-links">Ai deja cont? <Link className="lk" to="/cont">Intră în cont</Link></p>
+      </Card>
+      <aside className="plx-info" aria-label="Ce urmează">
+        <div className="card"><div className="th">Ce se cere acum</div><p>Numele, e-mailul și o parolă, plus acordul pentru termeni.</p></div>
+        <div className="card"><div className="th">Ce NU se cere acum</div><p>Telefon, județ, instituție, cor sau coriști. Le completezi după ce intri în cont: mai întâi datele tale, apoi corul.</p></div>
+        <div className="card card-galben"><div className="th">După confirmarea e-mailului</div><p>Apeși linkul din e-mail și treci direct la datele tale de dirijor.</p></div>
+      </aside>
+    </div>
   )
 }
 
@@ -160,18 +176,21 @@ export function Resetare() {
   }
 
   return (
-    <Pagina titlu="Resetare parolă">
+    <Card titlu="Resetare parolă">
       {gata ? (
         <p className="rich">Dacă adresa există în platformă, ai primit un e-mail cu linkul de resetare.</p>
       ) : (
-        <form className="form" onSubmit={trimite}>
-          <label>E-mail<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
+        <form onSubmit={trimite}>
+          <div className="camp">
+            <label htmlFor="email">E-mail</label>
+            <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          </div>
           {eroare && <div className="alert alert-err" role="alert">{eroare}</div>}
-          <button className="btn btn-primary">Trimite linkul</button>
+          <button className="btn btn-primary btn-lat">Trimite linkul</button>
         </form>
       )}
-      <p className="form-links"><Link to="/cont">Înapoi la autentificare</Link></p>
-    </Pagina>
+      <p className="form-links"><Link className="lk" to="/cont">Înapoi la autentificare</Link></p>
+    </Card>
   )
 }
 
@@ -190,19 +209,22 @@ export function ParolaNoua() {
   }
 
   return (
-    <Pagina titlu="Parolă nouă">
+    <Card titlu="Parolă nouă">
       {gata ? (
         <>
           <p className="rich">Parola a fost schimbată.</p>
-          <Link className="btn btn-primary mt" to="/platforma">Mergi în cont</Link>
+          <Link className="btn btn-primary btn-lat" to="/platforma">Mergi în cont</Link>
         </>
       ) : (
-        <form className="form" onSubmit={trimite}>
-          <label>Parola nouă (minimum 8 caractere)<input type="password" value={parola} onChange={(e) => setParola(e.target.value)} required minLength={8} autoComplete="new-password" /></label>
+        <form onSubmit={trimite}>
+          <div className="camp">
+            <label htmlFor="parola">Parola nouă (minimum 8 caractere)</label>
+            <input id="parola" type="password" value={parola} onChange={(e) => setParola(e.target.value)} required minLength={8} autoComplete="new-password" />
+          </div>
           {eroare && <div className="alert alert-err" role="alert">{eroare}</div>}
-          <button className="btn btn-primary">Salvează parola</button>
+          <button className="btn btn-primary btn-lat">Salvează parola</button>
         </form>
       )}
-    </Pagina>
+    </Card>
   )
 }

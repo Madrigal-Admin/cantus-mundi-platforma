@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { useAuth, ROLURI, STATUSURI } from '../auth/AuthContext.jsx'
+import { numeAfisat } from '../lib/nume.js'
 import { PageHeader } from './pages.jsx'
 
 const TIPURI_ADMIN = ['admin_general', 'reprezentant_zonal']
@@ -10,7 +11,7 @@ function Ajutor() {
     <details className="pl-help">
       <summary>Cine este Admin și cine este Utilizator?</summary>
       <p><strong>Adminii</strong> sunt angajații care gestionează platforma: <strong>Admin General</strong> (vede și gestionează tot, inclusiv site-ul public) și <strong>Reprezentant Zonal</strong> (aprobă conturi și lucrează cu regiunile lui).</p>
-      <p><strong>Utilizatorii</strong> sunt <strong>Dirijorii</strong> (își înregistrează corurile și coriștii) și <strong>Coriștii</strong>. Dirijorii își creează singuri cont pe site și sunt aprobați de reprezentantul regiunii.</p>
+      <p><strong>Utilizatorii</strong> sunt <strong>Dirijorii</strong> (își înregistrează corurile și coriștii) și <strong>Coriștii</strong>. Dirijorii își creează singuri cont pe site și intră imediat, fără aprobare; reprezentantul regiunii confirmă mai târziu corul, împreună cu coriștii.</p>
     </details>
   )
 }
@@ -34,12 +35,12 @@ function Utilizatori() {
   const { user } = useAuth()
   const [rows, setRows] = useState([])
   const [judete, setJudete] = useState({})
-  const [filtru, setFiltru] = useState('in_asteptare')
+  const [filtru, setFiltru] = useState('toate')
   const [eroareIncarcare, setEroareIncarcare] = useState('')
 
   const incarca = useCallback(async () => {
     const [p, j] = await Promise.all([
-      supabase.from('profile').select('*').in('rol', ['dirijor', 'corist']).order('creat_la', { ascending: false }),
+      supabase.from('profile').select('*, institutii!institutie_id(denumire), localitati!localitate_siruta(nume)').in('rol', ['dirijor', 'corist']).order('creat_la', { ascending: false }),
       supabase.from('judete').select('id, nume'),
     ])
     setEroareIncarcare(p.error ? p.error.message : '')
@@ -56,7 +57,7 @@ function Utilizatori() {
   return (
     <>
       <div className="filters">
-        {['in_asteptare', 'aprobat', 'respins', 'inactiv', 'toate'].map((s) => (
+        {['toate', 'aprobat', 'inactiv', 'in_asteptare', 'respins'].map((s) => (
           <button key={s} className={`chip ${filtru === s ? 'on' : ''}`} onClick={() => setFiltru(s)}>
             {s === 'toate' ? 'Toate' : STATUSURI[s]} ({s === 'toate' ? rows.length : rows.filter((r) => r.status === s).length})
           </button>
@@ -72,13 +73,13 @@ function Utilizatori() {
           <tbody>
             {vizibile.map((r) => (
               <tr key={r.id}>
-                <td><strong>{r.nume || '—'}</strong><div className="meta">{r.institutie}</div></td>
+                <td><strong>{numeAfisat(r) || '—'}</strong><div className="meta">{r.institutii?.denumire}</div></td>
                 <td>{r.email}<div className="meta">{r.telefon}</div></td>
-                <td>{judete[r.judet_id] || '—'}<div className="meta">{r.localitate}</div></td>
+                <td>{judete[r.judet_id] || '—'}<div className="meta">{r.localitati?.nume || r.localitate}</div></td>
                 <td>{ROLURI[r.rol]}</td>
                 <td><span className={`badge badge-${r.status}`}>{STATUSURI[r.status]}</span></td>
                 <td className="row-actions">
-                  {r.status !== 'aprobat' && <button className="btn btn-small btn-primary" disabled={ocupat} onClick={() => seteaza(r.id, 'aprobat')}>Aprobă</button>}
+                  {r.status !== 'aprobat' && <button className="btn btn-small btn-primary" disabled={ocupat} onClick={() => seteaza(r.id, 'aprobat')}>{r.status === 'in_asteptare' ? 'Aprobă' : 'Reactivează'}</button>}
                   {r.status === 'in_asteptare' && <button className="btn btn-small btn-outline" disabled={ocupat} onClick={() => seteaza(r.id, 'respins')}>Respinge</button>}
                   {r.status === 'aprobat' && r.id !== user.id && <button className="btn btn-small btn-outline" disabled={ocupat} onClick={() => seteaza(r.id, 'inactiv')}>Dezactivează</button>}
                 </td>
@@ -151,7 +152,7 @@ function Admini() {
           <tbody>
             {rows.map((a) => (
               <tr key={a.id}>
-                <td><strong>{a.nume || '—'}</strong></td>
+                <td><strong>{numeAfisat(a) || '—'}</strong></td>
                 <td>{a.email}</td>
                 <td>
                   <select value={a.rol} disabled={ocupat || a.id === user.id} aria-label={`Tipul de admin pentru ${a.nume || a.email}`}
@@ -201,7 +202,7 @@ export function Conturi() {
     <>
       <PageHeader
         titlu="Conturi și aprobări"
-        text={esteAdmin ? 'Adminii și utilizatorii platformei: numiri, aprobări și dezactivări.' : 'Vezi și aprobi conturile de utilizatori din regiunile tale.'}
+        text={esteAdmin ? 'Adminii și utilizatorii platformei: numiri și dezactivări.' : 'Conturile de utilizatori din regiunile tale.'}
       />
       <Ajutor />
       {esteAdmin && (
