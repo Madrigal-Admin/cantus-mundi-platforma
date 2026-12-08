@@ -27,7 +27,10 @@ function EditorCoristi({ cor, initial, onGata, onRenunta }) {
   const [eroare, setEroare] = useState('')
   const [ocupat, setOcupat] = useState(false)
   const ref = useRef(null)
-  useEffect(() => ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), [])
+  // Acoladele contează: în Chrome nou, scrollIntoView întoarce o promisiune, iar React ar lua-o drept funcție de curățare.
+  useEffect(() => {
+    ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [])
 
   async function trimite() {
     setEroare('')
