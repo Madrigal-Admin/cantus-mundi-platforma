@@ -58,6 +58,17 @@ Regulile de mai jos se aplică la FIECARE modificare sau funcție nouă. Verific
 - `gdpr_de_trimis` e doar coada pentru etapa GDPR: un rând per corist confirmat (destinatar „corist” de la 16 ani, altfel „parinte”) și unul per dirijor (o singură dată per persoană). Coristul scos înainte de trimitere → „anulat”. Nu se trimite nimic până la etapa GDPR.
 - Câmpurile `sursa` și `id_extern` (pe `coruri` și `coristi`) sunt rezervate importului bazei vechi.
 
+## 5d. Invitații pentru admini (0010)
+- Singura cale de a crea conturi de Admin General / Reprezentant Zonal fără ca persoana să fi avut cont: `invita_admin`. Doar Admin General o apelează. Rolul nu se ia niciodată dintr-un formular public.
+- Codul de invitație: 10 caractere (alfabet fără O/0/I/1/L), 50 de biți; salvat ca hash SHA-256 cu id-ul invitației ca sare. Tabelul `invitatii_admini` nu expune `cod_hash` nici Adminului General (drepturi pe coloane).
+- Protecție la „furtul” adresei: dacă există o invitație activă pe o adresă, `profil_nou` refuză înregistrarea fără cod corect. După expirare sau anulare, adresa se poate înregistra normal.
+- Numărătoarea de coduri greșite (max. 5) se face în `verifica_invitatie`; încercările directe de `signUp` cu cod greșit sunt respinse, dar nu sunt numărate (tranzacția se anulează). Riscul e neglijabil: 50 de biți plus limitele Supabase pe înregistrări.
+- Dacă în Supabase este activată confirmarea e-mailului, contul se creează oricum la `signUp`, iar persoana confirmă e-mailul înainte de prima autentificare.
+- Metoda veche `numeste_admin` nu mai există (ștearsă în 0010, împreună cu formularul din interfață). Singura intrare în rolul de admin este invitația; `schimba_tip_admin` lucrează doar pe admini existenți și activi.
+- Protecția Adminului General: nu-ți poți schimba singur tipul, nu-ți poți retrage singur drepturile, `retrage_admin` refuză retragerea ultimului Admin General, iar `seteaza_status` refuză conturile de admin (se gestionează doar din secțiunea Admini). Astfel contul inițial nu se poate pierde pe ocolite.
+- Limită cunoscută: o persoană care are deja cont (de ex. un dirijor care devine reprezentant) nu poate fi invitată cu aceeași adresă; `invita_admin` refuză conturile existente. Dacă apare nevoia, se adaugă „acceptă invitația” din contul existent.
+- Câmpul `functie` din invitație ajunge în profil; îl folosim mai târziu la adeverințe și diplome (cine semnează).
+
 ## 6. Avertismente cunoscute
 - `npm audit` raportează probleme în `vite` și `esbuild` (versiunile 5.x / 0.21). Ele afectează doar serverul de dezvoltare local (`npm run dev`), nu site-ul publicat. Se rezolvă prin actualizarea majoră a lui Vite, planificată o dată pe an (stare la 7 nov 2026: neactualizat).
 - `react-router` 6.30: avertisment de severitate medie (redirecționare deschisă prin backslash în `<Link>`); se rezolvă doar prin trecerea la React Router 7, o actualizare majoră. Riscul este mic aici: linkurile vin din conținutul editat doar de Admin General, iar `SmartLink` trimite adresele externe prin `<a>`, nu prin router. Se reevaluează la actualizarea anuală.

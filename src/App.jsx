@@ -5,7 +5,7 @@ import { fetchSettings } from './lib/content.js'
 import { SiteContext } from './components/SiteContext.jsx'
 import Layout from './components/Layout.jsx'
 import { PageView, NewsArticle, NotFound } from './pages/Pages.jsx'
-import { ContLayout, Login, Inregistrare, Resetare, ParolaNoua } from './pages/cont/Cont.jsx'
+import { ContLayout, Login, Inregistrare, Invitatie, Resetare, ParolaNoua } from './pages/cont/Cont.jsx'
 import { AuthProvider } from './auth/AuthContext.jsx'
 import Protejat from './auth/Protejat.jsx'
 import DoarStaff from './auth/DoarStaff.jsx'
@@ -68,6 +68,7 @@ export default function App() {
           <Route path="cont" element={<ContLayout />}>
             <Route index element={<Login />} />
             <Route path="nou" element={<Inregistrare />} />
+            <Route path="invitatie" element={<Invitatie />} />
             <Route path="resetare" element={<Resetare />} />
             <Route path="parola-noua" element={<ParolaNoua />} />
           </Route>

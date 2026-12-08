@@ -337,3 +337,23 @@
   .plx-prima-rand > * { min-width: 0; }
   .plx .camp input, .plx .camp select, .plx textarea, .plx .coristi input, .plx .bara-filtre select, .plx .bara-filtre input, .plx .inline-form input { font-size: 16px; }
 }
+
+/* ===== Invitații admini ===== */
+.plx .plx-invitatie { background: #fff; border: 1px solid var(--line, #e7e2de); border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+.plx .plx-invitatie h3, .plx .plx-invitatie-titlu { margin: 0 0 6px; font-size: 14px; font-weight: 600; }
+.plx .plx-invitatie-titlu { margin: 18px 0 8px; }
+.plx .plx-invitatie-camp { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.plx .plx-invitatie-camp input, .plx .plx-invitatie-camp select { min-width: 0; }
+.plx .plx-invitatie-reg { margin-bottom: 10px; }
+.plx .plx-cod { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: #fdf1ee; border: 1px solid #f3cdc4; }
+.plx .plx-cod-sus { font-size: 12.5px; margin-bottom: 6px; }
+.plx .plx-cod-val { font-size: 22px; font-weight: 600; letter-spacing: .12em; color: var(--accent, #c92e0d); margin-bottom: 6px; user-select: all; }
+.plx .plx-cod-mesaj { font-size: 12.5px; margin: 0 0 10px; color: #4a4541; overflow-wrap: anywhere; }
+.plx .plx-stare { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.plx .plx-stare-ok { background: #e6f4ea; color: #1e6b34; }
+.plx .plx-stare-wait { background: #fff3d6; color: #8a5a00; }
+.plx .plx-stare-off { background: #efebe8; color: #6b645e; }
+@media (max-width: 760px) { .plx .plx-invitatie-camp { grid-template-columns: minmax(0, 1fr); } }
+.plx .plx-invitatie-camp input, .plx .plx-invitatie-camp select { height: 36px; border: 1px solid var(--line-2); border-radius: 9px; padding: 0 10px; font-family: inherit; font-size: 13px; background: #fff; color: var(--ink); width: 100%; box-sizing: border-box; }
+.plx .plx-invitatie-reg { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
+.plx .plx-invitatie .table th, .plx .plx-invitatie .table td { white-space: nowrap; }

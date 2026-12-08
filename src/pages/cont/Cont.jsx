@@ -11,6 +11,7 @@ const mesajEroare = (e) => {
   if (m.includes('email not confirmed')) return 'Adresa de e-mail nu a fost confirmată încă. Verifică-ți e-mailul.'
   if (m.includes('already registered')) return 'Există deja un cont cu această adresă de e-mail.'
   if (m.includes('password') && m.includes('characters')) return 'Parola trebuie să aibă cel puțin 8 caractere.'
+  if (m.includes('database error saving new user')) return 'Contul nu a putut fi creat. Dacă ai primit o invitație de la administratori, folosește pagina de invitație, cu codul primit.'
   if (m.includes('rate limit')) return 'Prea multe încercări. Încearcă din nou peste câteva minute.'
   return e?.message || 'A apărut o eroare. Încearcă din nou.'
 }
@@ -82,6 +83,7 @@ export function Login() {
       <p className="form-links">
         <Link className="lk" to="/cont/resetare">Ai uitat parola?</Link> · <Link className="lk" to="/cont/nou">Creează cont de dirijor</Link>
       </p>
+      <p className="form-links">Ai primit o invitație de la administratori? <Link className="lk" to="/cont/invitatie">Activează-ți contul</Link></p>
     </Card>
   )
 }
@@ -159,6 +161,79 @@ export function Inregistrare() {
         <div className="card card-galben"><div className="th">După confirmarea e-mailului</div><p>Apeși linkul din e-mail și treci direct la datele tale de dirijor.</p></div>
       </aside>
     </div>
+  )
+}
+
+// Activarea contului de Admin General / Reprezentant Zonal pe baza invitației primite de la Adminul General.
+export function Invitatie() {
+  const navigate = useNavigate()
+  const [f, setF] = useState({ email: '', cod: '', parola: '', acord: false })
+  const [eroare, setEroare] = useState('')
+  const [gata, setGata] = useState(false)
+  const [ocupat, setOcupat] = useState(false)
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
+
+  async function trimite(e) {
+    e.preventDefault()
+    setEroare('')
+    if (f.parola.length < 8) return setEroare('Parola trebuie să aibă cel puțin 8 caractere.')
+    if (!f.acord) return setEroare('Trebuie să accepți Termenii de utilizare și Nota de informare.')
+    setOcupat(true)
+    const email = f.email.trim()
+    const { data: ver, error: errVer } = await supabase.rpc('verifica_invitatie', { p_email: email, p_cod: f.cod })
+    if (errVer || !ver?.ok) {
+      setOcupat(false)
+      return setEroare(errVer ? mesajEroare(errVer) : 'Adresa și codul nu se potrivesc, sau invitația a expirat. Verifică datele. Dacă ai greșit de mai multe ori, cere un cod nou de la administrator.')
+    }
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password: f.parola,
+      options: { emailRedirectTo: `${SITE_URL}/platforma`, data: { cod_invitatie: f.cod.trim(), acord_termeni: 'true' } },
+    })
+    setOcupat(false)
+    if (error) return setEroare(mesajEroare(error))
+    if (data.session) return navigate('/platforma')
+    setGata(true)
+  }
+
+  if (gata)
+    return (
+      <Card eyebrow="Invitație" titlu="Verifică-ți e-mailul">
+        <p className="rich">
+          Ți-am trimis un e-mail la <strong>{f.email}</strong>. Apasă pe linkul de confirmare, apoi intră în cont cu parola aleasă.
+        </p>
+        <Link className="btn btn-primary btn-lat" to="/cont">Mergi la autentificare</Link>
+      </Card>
+    )
+
+  return (
+    <Card eyebrow="Invitație" titlu="Activează-ți contul" sub="Pentru Reprezentanți Zonali și Admini. Ai nevoie de adresa de e-mail la care ai fost invitat și de codul primit de la administrator.">
+      <form onSubmit={trimite}>
+        <div className="camp">
+          <label htmlFor="email">E-mail <span className="req" aria-label="obligatoriu">*</span></label>
+          <input id="email" type="email" value={f.email} onChange={set('email')} required autoComplete="email" />
+        </div>
+        <div className="camp">
+          <label htmlFor="cod">Cod de invitație <span className="req" aria-label="obligatoriu">*</span></label>
+          <input id="cod" value={f.cod} onChange={set('cod')} required autoComplete="off" spellCheck={false} placeholder="XXXXX-XXXXX" style={{ textTransform: 'uppercase', letterSpacing: '.08em' }} />
+        </div>
+        <div className="camp">
+          <label htmlFor="parola">Parola ta <span className="req" aria-label="obligatoriu">*</span></label>
+          <input id="parola" type="password" value={f.parola} onChange={set('parola')} required minLength={8} autoComplete="new-password" />
+          <div className="hint">Minimum 8 caractere. O alegi tu acum, nu o cunoaște nimeni altcineva.</div>
+        </div>
+        <label className="bifa">
+          <input type="checkbox" checked={f.acord} onChange={set('acord')} />
+          <span>
+            Am citit <a className="lk" href="/termeni-si-conditii" target="_blank" rel="noopener noreferrer">Termenii de utilizare</a> și{' '}
+            <a className="lk" href="/confidentialitate" target="_blank" rel="noopener noreferrer">Nota de informare</a>.
+          </span>
+        </label>
+        {eroare && <div className="alert alert-err" role="alert">{eroare}</div>}
+        <button className="btn btn-primary btn-lat" disabled={ocupat}>{ocupat ? 'Se activează…' : 'Activează contul'}</button>
+      </form>
+      <p className="form-links">Ai deja cont? <Link className="lk" to="/cont">Intră în cont</Link></p>
+    </Card>
   )
 }
 
