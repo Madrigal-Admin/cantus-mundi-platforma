@@ -3,12 +3,15 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../../lib/supabase.js'
 import { useAuth } from '../../auth/AuthContext.jsx'
 import { STATUS_COR, formatData } from '../../lib/coruri.js'
-import { incarcaZone, numeDirijor } from '../../lib/cereri.js'
+import { incarcaCoristiNoi, incarcaZone, numeDirijor } from '../../lib/cereri.js'
 import { norm } from '../../lib/liste.js'
 import { StatusCor } from '../coruri/CoruriMele.jsx'
 import { PageHeader, Tile } from '../pages.jsx'
 
-const TABURI = ['in_asteptare', 'clarificari', 'confirmat', 'toate']
+const TABURI = ['in_asteptare', 'coristi_noi', 'clarificari', 'confirmat', 'toate']
+const ETICHETA_TAB = { coristi_noi: 'Coriști noi', toate: 'Toate' }
+// Un cor intră într-un tab după status; „Coriști noi” = confirmat, cu coriști propuși de decis.
+const inTab = (c, t, noi) => (t === 'toate' ? true : t === 'coristi_noi' ? noi.has(c.id) : c.status === t)
 const ZECE_ZILE = 30 * 24 * 3600 * 1000
 
 const initialeCor = (denumire) => denumire.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
@@ -19,6 +22,7 @@ export default function ListaCereri({ mod }) {
   const { profil, esteAdmin } = useAuth()
   const [zone, setZone] = useState(null)
   const [coruri, setCoruri] = useState(null)
+  const [noi, setNoi] = useState(new Map())
   const [eroare, setEroare] = useState('')
   const [tab, setTab] = useState(mod === 'cereri' ? 'in_asteptare' : 'toate')
   const [regiune, setRegiune] = useState(esteAdmin ? 'toate' : 'mele')
@@ -30,11 +34,14 @@ export default function ListaCereri({ mod }) {
       supabase
         .from('coruri')
         .select('id, denumire, tip_formatie, status, trimis_la, decis_la, judet_id, judete(nume, regiune_id), localitati(nume), localitate_text, coruri_dirijori(principal, profile(nume, prenume)), coristi(count)')
+        .neq('coristi.stare', 'scos')
         .order('trimis_la', { ascending: false, nullsFirst: false }),
+      incarcaCoristiNoi().catch(() => new Map()),
     ])
-      .then(([z, c]) => {
+      .then(([z, c, n]) => {
         if (c.error) throw c.error
         setZone(z)
+        setNoi(n)
         setCoruri(c.data || [])
       })
       .catch(() => setEroare('Lista nu s-a putut încărca. Reîncarcă pagina.'))
@@ -52,24 +59,24 @@ export default function ListaCereri({ mod }) {
     const acum = Date.now()
     const nr = (status) => inRegiune.filter((c) => c.status === status).length
     return {
-      deConfirmat: nr('in_asteptare'),
+      deConfirmat: nr('in_asteptare') + inRegiune.filter((c) => noi.has(c.id)).length,
       clarificari: nr('clarificari'),
       confirmate: inRegiune.filter((c) => c.status === 'confirmat' && c.decis_la && acum - new Date(c.decis_la).getTime() < ZECE_ZILE).length,
       toate: inRegiune.length,
     }
-  }, [inRegiune])
+  }, [inRegiune, noi])
 
   const vizibile = useMemo(() => {
     const q = norm(cautare.trim())
     return inRegiune.filter(
-      (c) => (tab === 'toate' || c.status === tab) && (!q || norm(`${c.denumire} ${numeDirijor(c)} ${c.localitati?.nume || ''}`).includes(q)),
+      (c) => inTab(c, tab, noi) && (!q || norm(`${c.denumire} ${numeDirijor(c)} ${c.localitati?.nume || ''}`).includes(q)),
     )
-  }, [inRegiune, tab, cautare])
+  }, [inRegiune, tab, cautare, noi])
 
   const titlu = mod === 'cereri' ? 'Cereri de confirmat' : 'Coruri'
   const text =
     mod === 'cereri'
-      ? 'Corurile trimise de dirijori: confirmi sau ceri clarificări. Coriștii îi vezi doar în regiunile tale.'
+      ? 'Corurile trimise de dirijori și coriștii noi de la corurile confirmate. Coriștii îi vezi doar în regiunile tale.'
       : 'Corurile trimise și confirmate, din toată țara.'
 
   return (
@@ -103,7 +110,7 @@ export default function ListaCereri({ mod }) {
           <div className="tabs" role="tablist">
             {TABURI.map((t) => (
               <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
-                {t === 'toate' ? 'Toate' : STATUS_COR[t].eticheta} ({t === 'toate' ? inRegiune.length : inRegiune.filter((c) => c.status === t).length})
+                {ETICHETA_TAB[t] || STATUS_COR[t].eticheta} ({inRegiune.filter((c) => inTab(c, t, noi)).length})
               </button>
             ))}
           </div>
@@ -133,7 +140,10 @@ export default function ListaCereri({ mod }) {
                         <td>{c.localitati?.nume || c.localitate_text || '—'}<div className="meta">{c.judete?.nume}{alMeu ? '' : ' · doar citire'}</div></td>
                         <td>{alMeu ? c.coristi?.[0]?.count ?? 0 : '—'}</td>
                         <td>{formatData(c.trimis_la) || '—'}</td>
-                        <td><StatusCor status={c.status} /></td>
+                        <td>
+                          <StatusCor status={c.status} />
+                          {noi.has(c.id) && <div className="meta">Coriști noi ({noi.get(c.id)})</div>}
+                        </td>
                       </tr>
                     )
                   })}

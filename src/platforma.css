@@ -97,7 +97,7 @@
 .plx-prima { max-width: 1120px; margin: 0 auto; padding: 32px 24px 72px; display: grid; gap: 20px; }
 .plx-prima h1 { font-size: 24px; letter-spacing: -.015em; margin-top: 6px; }
 .plx-prima-rand { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
-.plx-formular { flex: 2 1 560px; display: grid; gap: 18px; min-width: 0; }
+.plx-formular { flex: 2 1 560px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-width: 0; }
 .plx-sectiune h2 { font-size: 15px; font-weight: 600; }
 .plx-sectiune > .sub { margin-bottom: 18px; }
 .plx-sectiune > h2 + .camp, .plx-sectiune > h2 + .bifa { margin-top: 14px; }
@@ -295,6 +295,27 @@
 .plx .verificari .ok .ic { background: var(--ok); color: var(--ok-ink); }
 .plx .verificari .atentie .ic { background: var(--warn); color: var(--warn-ink); }
 
+/* Lotul 4: dirijori, coriști noi și scoși */
+.plx-stiva { display: grid; gap: 16px; align-content: start; }
+.plx-dirijori { list-style: none; margin: 0 0 4px; padding: 0; display: grid; gap: 8px; }
+.plx-dirijori li { display: flex; align-items: center; gap: 12px; background: var(--soft); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.plx-dirijor-nume { flex: 1; min-width: 0; display: grid; }
+.plx-dirijor-nume strong, .plx-dirijor-nume .meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plx-dirijori .st, .plx-dirijori .btn { flex: 0 0 auto; white-space: nowrap; }
+.plx-dirijor-nou { display: flex; align-items: flex-end; gap: 10px; margin-top: 12px; }
+.plx-dirijor-nou .camp { flex: 1; margin: 0; min-width: 0; }
+.plx .table-wrap { position: relative; } /* ține textele ascunse (sr-only) în cutia care derulează */
+.plx-act { white-space: nowrap; text-align: right; }
+.plx-act .btn + .btn { margin-left: 6px; }
+.plx .plx-scoate { box-shadow: var(--sh), inset 0 0 0 1.5px var(--brand); }
+.plx-noi { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 320px; overflow-y: auto; }
+.plx-noi li label { display: flex; justify-content: flex-start; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; background: var(--soft); cursor: pointer; text-align: left; font-weight: 400; margin: 0; }
+.plx-noi li input[type="checkbox"] { flex: 0 0 16px; width: 16px; height: 16px; margin: 2px 0 0; padding: 0; accent-color: var(--accent); }
+.plx-noi li label > span { flex: 1; min-width: 0; }
+.plx-noi li .meta { display: block; }
+.plx-sectiune > .butoane { margin-top: 16px; }
+.plx-scoate .camp { margin-top: 12px; }
+
 @media (max-width: 900px) {
   .plx .pl-toggle { display: block; }
   .plx .pl-side { display: none; flex-basis: 100%; width: 100%; position: static; height: auto; border-right: 0; }
@@ -312,5 +333,7 @@
 }
 /* Pe telefon, câmpurile au 16px: altfel iPhone-ul mărește pagina la atingere. */
 @media (max-width: 767px) {
+  .plx-doua { grid-template-columns: minmax(0, 1fr); }
+  .plx-prima-rand > * { min-width: 0; }
   .plx .camp input, .plx .camp select, .plx textarea, .plx .coristi input, .plx .bara-filtre select, .plx .bara-filtre input, .plx .inline-form input { font-size: 16px; }
 }

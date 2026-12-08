@@ -2,12 +2,15 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import { formatDataOra } from '../lib/coruri.js'
+import { esteRolAdmin, useAuth } from '../auth/AuthContext.jsx'
 
-// Unde duce o notificare: reprezentantul la cerere, dirijorul la pagina corului.
-const destinatie = (n) => (n.tip === 'cor_trimis' ? `/platforma/cereri/${n.cor_id}` : `/platforma/coruri/${n.cor_id}`)
+// Unde duce o notificare: adminii (reprezentant, Admin General) la cerere, dirijorul la pagina corului.
+const destinatie = (n, admin) => (admin ? `/platforma/cereri/${n.cor_id}` : `/platforma/coruri/${n.cor_id}`)
 
 // Clopoțelul din bara de sus: ultimele notificări, cu cele necitite marcate.
 export default function Clopotel() {
+  const { profil } = useAuth()
+  const admin = esteRolAdmin(profil?.rol)
   const [lista, setLista] = useState([])
   const [deschis, setDeschis] = useState(false)
   const { pathname } = useLocation()
@@ -43,7 +46,7 @@ export default function Clopotel() {
   async function deschide(n) {
     setDeschis(false)
     if (!n.citita) await supabase.rpc('marcheaza_notificari', { p_ids: [n.id] })
-    if (n.cor_id) navigate(destinatie(n))
+    if (n.cor_id) navigate(destinatie(n, admin))
     incarca()
   }
 

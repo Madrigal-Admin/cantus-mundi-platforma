@@ -16,7 +16,40 @@ export const EVENIMENT_COR = {
   clarificari: 'Clarificări cerute',
   confirmat: 'Confirmat',
   mesaj: 'Mesaj',
+  coristi_propusi: 'Coriști noi propuși',
+  coristi_confirmati: 'Coriști noi confirmați',
+  coristi_corectare: 'Corecturi cerute pentru coriștii noi',
+  corist_retras: 'Corist propus retras',
+  corist_scos: 'Corist scos din cor',
+  dirijor_adaugat: 'Dirijor secundar adăugat',
+  dirijor_scos: 'Dirijor secundar scos',
 }
+
+// Starea unui corist, afișată lângă nume (doar la corurile confirmate).
+export const STARE_CORIST = {
+  propus: { eticheta: 'Așteaptă confirmarea', clasa: 'st-galben' },
+  corectare: { eticheta: 'Corectură cerută', clasa: 'st-portocaliu' },
+  confirmat: { eticheta: 'Confirmat', clasa: 'st-verde' },
+}
+export const stareCorist = (k) => (k.stare === 'propus' && k.mesaj_corectare ? 'corectare' : k.stare)
+
+// Dirijorii corului (principal și secundari), cu nume și e-mail.
+export async function incarcaDirijori(corId) {
+  const { data, error } = await supabase.rpc('dirijorii_corului', { p_cor: corId })
+  if (error) throw error
+  return data || []
+}
+
+// Câmpurile unui corist, cum le așteaptă funcțiile din baza de date.
+export const coristPentruSalvare = (c) => ({
+  id: c.id || null,
+  nume: c.nume.trim(),
+  prenume: c.prenume.trim(),
+  data_nasterii: c.data_nasterii || null,
+  email_contact: c.email_contact.trim(),
+  nume_parinte: c.nume_parinte.trim(),
+  clasa: c.clasa.trim(),
+})
 
 export const editabil = (status) => status === 'ciorna' || status === 'clarificari'
 
@@ -39,6 +72,7 @@ export async function incarcaCoruriMele() {
   const { data, error } = await supabase
     .from('coruri')
     .select('id, denumire, tip_formatie, status, trimis_la, actualizat_la, judete(nume), localitati(nume), localitate_text, coristi(count)')
+    .neq('coristi.stare', 'scos') // coriștii scoși nu se mai numără
     .order('actualizat_la', { ascending: false })
   if (error) throw error
   return data || []

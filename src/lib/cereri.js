@@ -20,12 +20,28 @@ export async function incarcaZone(profil, esteAdmin) {
   }
 }
 
-// Numărul cererilor în așteptare pe care le poate decide contul curent (pentru meniu și Acasă).
+// Corurile confirmate cu coriști noi care așteaptă decizia: Map(cor_id → număr).
+// Coriștii se văd doar în regiunile proprii (Admin General: toate), deci lista e deja „a mea”.
+export async function incarcaCoristiNoi() {
+  const { data, error } = await supabase
+    .from('coristi')
+    .select('cor_id, coruri!inner(status)')
+    .eq('stare', 'propus')
+    .is('mesaj_corectare', null)
+    .eq('coruri.status', 'confirmat')
+  if (error) throw error
+  const m = new Map()
+  for (const k of data || []) m.set(k.cor_id, (m.get(k.cor_id) || 0) + 1)
+  return m
+}
+
+// Câte lucruri așteaptă decizia contului curent (pentru meniu și Acasă):
+// cererile în așteptare din regiunile lui + corurile confirmate cu coriști noi.
 export async function numarCereri(zone, esteAdmin) {
   let q = supabase.from('coruri').select('id', { count: 'exact', head: true }).eq('status', 'in_asteptare')
   if (!esteAdmin) q = q.in('judet_id', [...zone.judeteMele])
-  const { count } = await q
-  return count || 0
+  const [{ count }, noi] = await Promise.all([q, incarcaCoristiNoi().catch(() => new Map())])
+  return (count || 0) + noi.size
 }
 
 export const numeDirijor = (cor) => {

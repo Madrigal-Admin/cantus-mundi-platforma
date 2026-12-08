@@ -52,6 +52,10 @@ Regulile de mai jos se aplică la FIECARE modificare sau funcție nouă. Verific
 - Stările corului: ciornă → în așteptare → (clarificări cerute → în așteptare) → confirmat. Nu există „respins” (decizie Doble, 7 dec 2026): un cor rămâne corectabil până la confirmare. Le schimbă doar funcțiile din baza de date, niciodată un `update` direct.
 - Coriștii: fără CNP. Regula „sub 16 ani = e-mailul și numele părintelui” se verifică la trimitere, în baza de date.
 - Cine decide: reprezentantul regiunii corului sau Admin General (oricare regiune). Reprezentanții citesc corurile și dirijorii din toată țara; coriștii doar în regiunile lor.
+- Corul confirmat (Lotul 4): coriștii noi trec prin „propus” → confirmat de reprezentant (sau „corectură cerută”, cu mesaj). Scoaterea unui corist e imediată (stare „scos”, rândul rămâne pentru istoric); corul păstrează minimum 1 corist confirmat.
+- Cronologia corului (`istoric_cor`) e vizibilă tuturor adminilor din țară: în ea nu se scriu nume de coriști, doar numere. Numele apar doar în notificările reprezentantului regiunii.
+- Dirijorii secundari (max. 2) au aceleași drepturi ca principalul, mai puțin ștergerea corului și gestionarea dirijorilor. Profilul altui dirijor nu se citește direct (RLS): lista vine din `dirijorii_corului`.
+- `gdpr_de_trimis` e doar coada pentru etapa GDPR: un rând per corist confirmat (destinatar „corist” de la 16 ani, altfel „parinte”) și unul per dirijor (o singură dată per persoană). Coristul scos înainte de trimitere → „anulat”. Nu se trimite nimic până la etapa GDPR.
 - Câmpurile `sursa` și `id_extern` (pe `coruri` și `coristi`) sunt rezervate importului bazei vechi.
 
 ## 6. Avertismente cunoscute

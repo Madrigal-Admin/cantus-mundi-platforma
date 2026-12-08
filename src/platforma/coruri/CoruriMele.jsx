@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { PageHeader } from '../pages.jsx'
 import { STATUS_COR, formatData, incarcaCoruriMele } from '../../lib/coruri.js'
 
@@ -12,6 +12,7 @@ export function StatusCor({ status }) {
 export default function CoruriMele() {
   const [coruri, setCoruri] = useState(null)
   const [eroare, setEroare] = useState('')
+  const { state } = useLocation()
 
   useEffect(() => {
     incarcaCoruriMele()
@@ -24,6 +25,7 @@ export default function CoruriMele() {
       <PageHeader titlu="Corurile mele" text="Corurile tale și stadiul fiecărei cereri de confirmare.">
         <Link className="btn btn-primary" to="/platforma/coruri/nou">Adaugă cor</Link>
       </PageHeader>
+      {state?.mesaj && <div className="alert alert-ok" role="status">{state.mesaj}</div>}
       {eroare && <div className="alert alert-err" role="alert">{eroare}</div>}
       {coruri === null && !eroare && <p className="muted">Se încarcă…</p>}
       {coruri?.length === 0 && (

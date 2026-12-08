@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../../lib/supabase.js'
 import { useAuth } from '../../auth/AuthContext.jsx'
-import { EVENIMENT_COR, STATUS_COR, formatData, formatDataOra, numeCor, varsta } from '../../lib/coruri.js'
+import { EVENIMENT_COR, STARE_CORIST, STATUS_COR, formatData, formatDataOra, numeCor, stareCorist, varsta } from '../../lib/coruri.js'
 import { incarcaZone } from '../../lib/cereri.js'
 import { StatusCor } from '../coruri/CoruriMele.jsx'
 import { PageHeader } from '../pages.jsx'
@@ -56,6 +56,61 @@ function Decizie({ cor, onGata }) {
   )
 }
 
+// Coriștii noi propuși la un cor confirmat: reprezentantul îi confirmă sau cere corecturi (mesaj obligatoriu).
+function CoristiNoi({ cor, propusi, onGata }) {
+  const [alesi, setAlesi] = useState(() => new Set(propusi.filter((k) => !k.mesaj_corectare).map((k) => k.id)))
+  const [mesaj, setMesaj] = useState('')
+  const [eroare, setEroare] = useState('')
+  const [ocupat, setOcupat] = useState(false)
+  const comuta = (id) => setAlesi((a) => { const n = new Set(a); if (n.has(id)) n.delete(id); else n.add(id); return n })
+
+  async function decide(decizie) {
+    setEroare('')
+    if (!alesi.size) return setEroare('Bifează cel puțin un corist.')
+    if (decizie === 'corectare' && mesaj.trim().length < 5) return setEroare('Scrie dirijorului ce trebuie corectat.')
+    setOcupat(true)
+    const { error } = await supabase.rpc('decide_coristi', { p_cor: cor.id, p_ids: [...alesi], p_decizie: decizie, p_mesaj: mesaj.trim() || null })
+    setOcupat(false)
+    if (error) return setEroare(error.message)
+    onGata(decizie === 'confirmat'
+      ? `${alesi.size === 1 ? 'Coristul a fost confirmat' : `Cei ${alesi.size} coriști au fost confirmați`}. Dirijorul a primit o notificare.`
+      : 'Ai cerut corecturi. Dirijorul a primit mesajul tău.')
+  }
+
+  return (
+    <aside className="card plx-decizie" aria-labelledby="coristi-noi">
+      <div className="th" id="coristi-noi">Coriști noi de confirmat ({propusi.length})</div>
+      <ul className="plx-noi">
+        {propusi.map((k) => {
+          const ani = varsta(k.data_nasterii)
+          return (
+            <li key={k.id}>
+              <label>
+                <input type="checkbox" checked={alesi.has(k.id)} onChange={() => comuta(k.id)} />
+                <span>
+                  <strong>{[k.nume, k.prenume].filter(Boolean).join(' ')}</strong>
+                  <span className="meta">{ani ?? '—'} ani · {ani !== null && ani < 16 ? `părinte: ${k.nume_parinte || '—'}` : k.email_contact}</span>
+                  {k.mesaj_corectare && <span className="meta">Corectură cerută: „{k.mesaj_corectare}”</span>}
+                </span>
+              </label>
+            </li>
+          )
+        })}
+      </ul>
+      <div className="camp">
+        <label htmlFor="mesaj-coristi">Mesaj către dirijor <span className="opt">· obligatoriu la corecturi</span></label>
+        <textarea id="mesaj-coristi" rows={3} value={mesaj} onChange={(e) => setMesaj(e.target.value)} maxLength={2000} placeholder="Ex.: Verifică data nașterii." />
+      </div>
+      {eroare && <div className="alert alert-err" role="alert">{eroare}</div>}
+      <div className="decizie-butoane">
+        <button className="btn btn-primary" disabled={ocupat} onClick={() => decide('confirmat')}>Confirmă coriștii bifați</button>
+        <button className="btn btn-outline" disabled={ocupat} onClick={() => decide('corectare')}>Cere corecturi</button>
+      </div>
+      <p className="hint">Corul rămâne confirmat. Coriștii confirmați intră în lista pentru acordurile GDPR, care se vor trimite într-o etapă următoare.</p>
+    </aside>
+  )
+}
+
 // Detaliul unei cereri (macheta R2): dirijor, cor, coriști, verificări automate, cronologie și decizie.
 export default function DetaliuCerere() {
   const { id } = useParams()
@@ -89,6 +144,8 @@ export default function DetaliuCerere() {
 
   const gestionez = zone.judeteMele.has(cor.judet_id)
   const dirijor = cor.coruri_dirijori.find((d) => d.principal)?.profile
+  const secundari = cor.coruri_dirijori.filter((d) => !d.principal && d.profile).map((d) => [d.profile.prenume, d.profile.nume].filter(Boolean).join(' '))
+  const propusi = cor.status === 'confirmat' ? cor.coristi.filter((k) => k.stare === 'propus') : []
   const regiune = zone.regiuni.find((r) => r.id === cor.judete?.regiune_id)?.nume
   const sub16 = cor.coristi.filter((k) => (varsta(k.data_nasterii) ?? 99) < 16).length
   const localitate = cor.localitati?.nume || cor.localitate_text
@@ -117,6 +174,7 @@ export default function DetaliuCerere() {
                   <Rand eticheta="Localitate">{[dirijor.localitate, dirijor.judete?.nume].filter(Boolean).join(', ')}</Rand>
                   <Rand eticheta="Funcție">{dirijor.functie}</Rand>
                   <Rand eticheta="Studii">{dirijor.studii}</Rand>
+                  {secundari.length > 0 && <Rand eticheta="Dirijori secundari">{secundari.join(', ')}</Rand>}
                 </dl>
               ) : (
                 <p className="muted">Datele dirijorului nu sunt disponibile.</p>
@@ -151,7 +209,7 @@ export default function DetaliuCerere() {
                 <div className="table-wrap">
                   <table className="table">
                     <thead>
-                      <tr><th>Nume</th><th>Data nașterii</th><th>Vârstă</th><th>Acord GDPR de la</th><th>E-mail</th><th>Clasa</th></tr>
+                      <tr><th>Nume</th><th>Data nașterii</th><th>Vârstă</th><th>Acord GDPR de la</th><th>E-mail</th><th>Clasa</th>{cor.status === 'confirmat' && <th>Stare</th>}</tr>
                     </thead>
                     <tbody>
                       {cor.coristi.map((k) => {
@@ -164,6 +222,9 @@ export default function DetaliuCerere() {
                             <td>{ani !== null && ani < 16 ? `părinte: ${k.nume_parinte || '—'}` : 'corist'}</td>
                             <td>{k.email_contact}</td>
                             <td>{k.clasa || '—'}</td>
+                            {cor.status === 'confirmat' && (
+                              <td><span className={`st ${STARE_CORIST[stareCorist(k)]?.clasa || 'st-gri'}`}>{STARE_CORIST[stareCorist(k)]?.eticheta || k.stare}</span></td>
+                            )}
                           </tr>
                         )
                       })}
@@ -206,6 +267,8 @@ export default function DetaliuCerere() {
 
         {cor.status === 'in_asteptare' && gestionez ? (
           <Decizie cor={cor} onGata={(m) => { setMesaj(m); incarca() }} />
+        ) : propusi.length > 0 && gestionez ? (
+          <CoristiNoi key={propusi.map((k) => k.id + (k.mesaj_corectare || '')).join()} cor={cor} propusi={propusi} onGata={(m) => { setMesaj(m); incarca() }} />
         ) : (
           <aside className="card plx-decizie">
             <div className="th">Decizie</div>
