@@ -6,9 +6,12 @@ import { STATUS_COR, formatData } from '../../lib/coruri.js'
 import { incarcaZone, numeDirijor } from '../../lib/cereri.js'
 import { norm } from '../../lib/liste.js'
 import { StatusCor } from '../coruri/CoruriMele.jsx'
-import { PageHeader } from '../pages.jsx'
+import { PageHeader, Tile } from '../pages.jsx'
 
 const TABURI = ['in_asteptare', 'clarificari', 'confirmat', 'toate']
+const ZECE_ZILE = 30 * 24 * 3600 * 1000
+
+const initialeCor = (denumire) => denumire.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
 
 // Pentru Admini: „Cereri de confirmat” (implicit cele în așteptare) și „Coruri” (implicit toate).
 // Reprezentantul pornește cu regiunile lui; poate vedea și alte regiuni, doar în citire.
@@ -44,6 +47,18 @@ export default function ListaCereri({ mod }) {
     )
   }, [coruri, zone, regiune])
 
+  // Cele patru cadrane de sus, calculate din corurile regiunii alese.
+  const cifre = useMemo(() => {
+    const acum = Date.now()
+    const nr = (status) => inRegiune.filter((c) => c.status === status).length
+    return {
+      deConfirmat: nr('in_asteptare'),
+      clarificari: nr('clarificari'),
+      confirmate: inRegiune.filter((c) => c.status === 'confirmat' && c.decis_la && acum - new Date(c.decis_la).getTime() < ZECE_ZILE).length,
+      toate: inRegiune.length,
+    }
+  }, [inRegiune])
+
   const vizibile = useMemo(() => {
     const q = norm(cautare.trim())
     return inRegiune.filter(
@@ -64,6 +79,14 @@ export default function ListaCereri({ mod }) {
       {!coruri && !eroare && <p className="muted">Se încarcă…</p>}
       {coruri && zone && (
         <>
+          {mod === 'cereri' && (
+            <section className="pl-cards" aria-label="Pe scurt">
+              <Tile la="/platforma/cereri" pic="clock" tip="warn" n={cifre.deConfirmat} eticheta="De confirmat" />
+              <Tile la="/platforma/cereri" pic="msg" n={cifre.clarificari} eticheta="Clarificări cerute" />
+              <Tile la="/platforma/coruri" pic="tick" tip="ok" n={cifre.confirmate} eticheta="Confirmate · 30 zile" />
+              <Tile la="/platforma/coruri" pic="music" tip="gri" n={cifre.toate} eticheta="Coruri în regiune" />
+            </section>
+          )}
           <div className="bara-filtre">
             <label>
               <span className="sr-only">Regiunea</span>
@@ -98,8 +121,13 @@ export default function ListaCereri({ mod }) {
                     return (
                       <tr key={c.id}>
                         <td>
-                          <Link className="lk" to={`/platforma/cereri/${c.id}`}>{c.denumire}</Link>
-                          <div className="meta">{c.tip_formatie}</div>
+                          <div className="cor-cel">
+                            <span className="cor-av" aria-hidden="true">{initialeCor(c.denumire)}</span>
+                            <div>
+                              <Link className="lk" to={`/platforma/cereri/${c.id}`}>{c.denumire}</Link>
+                              <div className="meta">{c.tip_formatie}</div>
+                            </div>
+                          </div>
                         </td>
                         <td>{numeDirijor(c)}</td>
                         <td>{c.localitati?.nume || c.localitate_text || '—'}<div className="meta">{c.judete?.nume}{alMeu ? '' : ' · doar citire'}</div></td>

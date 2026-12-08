@@ -3,16 +3,11 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useSite } from '../components/SiteContext.jsx'
 import { useAuth, ROLURI, etichetaRol, esteRolAdmin } from '../auth/AuthContext.jsx'
 import { numeAfisat, initiale } from '../lib/nume.js'
-import { ICONS, menuPentru } from './menu.js'
+import { menuPentru } from './menu.js'
+import { Icon } from './Icon.jsx'
 import { DatePropiiPrima } from './DatePropii.jsx'
 import Clopotel from '../components/Clopotel.jsx'
 import { incarcaZone, numarCereri } from '../lib/cereri.js'
-
-export const Icon = ({ name }) => (
-  <svg className="pl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d={ICONS[name]} />
-  </svg>
-)
 
 export default function Shell() {
   const { profil, user, esteAdmin, esteReprezentant, trebuieDate, iesire } = useAuth()
@@ -50,10 +45,11 @@ export default function Shell() {
   if (trebuieDate) return <DatePropiiPrima />
 
   const link = (it) => (
-    <NavLink key={it.id} to={it.path} end={it.end} className={({ isActive }) => (isActive ? 'on' : '')}>
+    <NavLink key={it.id} to={it.path} end={it.end} title={it.label} className={({ isActive }) => `${isActive ? 'on' : ''} ${it.soon ? 'soon' : ''}`.trim()}>
       <Icon name={it.icon} />
-      <span>{it.label}</span>
-      {it.dupaConfirmare && <span className="pl-tag">după confirmare</span>}
+      <span className="pl-lbl">{it.label}</span>
+      {it.dupaConfirmare && <Icon name="lock" className="pl-st" label="Se deblochează după confirmare" />}
+      {it.soon && !it.dupaConfirmare && <Icon name="clock" className="pl-st" label="În curând" />}
       {it.badge === 'cereri' && cereri > 0 && <span className="pl-badge">{cereri}</span>}
     </NavLink>
   )
@@ -99,7 +95,7 @@ export default function Shell() {
           )}
           <NavLink to="/platforma/profil" className={({ isActive }) => (isActive ? 'on' : '')}>
             <span className="pl-av" aria-hidden="true">{initiale(profil, user.email)}</span>
-            <span className="pl-nume">{numeAfisat(profil) || user.email}<small>Profilul meu</small></span>
+            <span className="pl-nume"><span>{numeAfisat(profil) || user.email}</span><small>Profilul meu</small></span>
           </NavLink>
           <button className="pl-out" onClick={iesire}>Ieși din cont</button>
         </div>

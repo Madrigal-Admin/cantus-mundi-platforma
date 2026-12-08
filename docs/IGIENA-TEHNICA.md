@@ -9,7 +9,8 @@ Regulile de mai jos se aplică la FIECARE modificare sau funcție nouă. Verific
 4. Redirecturile se țin doar pentru adrese deja folosite public (indexate, trimise în e-mailuri, salvate de utilizatori). Pentru adrese interne, se șterge ruta veche.
 5. Fiecare fișier are un singur rol. O pagină nouă = un fișier nou, nu o adăugire într-un fișier mare.
 6. Texte, culori, meniuri și liste de valori se țin în baza de date sau într-un fișier de configurare (`src/platforma/menu.js`), nu împrăștiate prin cod.
-7. README și acest document se actualizează în aceeași livrare cu schimbarea.
+7. Orice pagină sau componentă nouă din platformă respectă `docs/TEMA-VIZUALA.md`: fără stiluri proprii, fără text rupt pe două rânduri în meniu, butoane și etichete.
+8. README și acest document se actualizează în aceeași livrare cu schimbarea.
 
 ## 2. La orice modificare în baza de date
 1. Doar prin migrări numerotate în `supabase/migrations/` (următorul număr liber). O migrare rulată nu se mai modifică; se adaugă una nouă.
@@ -33,7 +34,7 @@ Regulile de mai jos se aplică la FIECARE modificare sau funcție nouă. Verific
 ## 5. Structura codului (unde se pune ce)
 - `src/pages/` – pagini ale site-ului public și ale conturilor (autentificare, înregistrare).
 - `src/blocks/` – secțiunile site-ului public.
-- `src/platforma/` – cadrul și paginile panoului (meniu pe roluri în `menu.js`).
+- `src/platforma/` – cadrul și paginile panoului (meniu pe roluri în `menu.js`, iconițe în `Icon.jsx`). Stilul: `src/platforma.css`, regulile în `docs/TEMA-VIZUALA.md`.
 - `src/auth/` – autentificare și protecția paginilor.
 - `src/lib/` – acces la baza de date și funcții comune.
 - `src/components/` – componente comune (antet, subsol, `Combobox`, `BaraSus`, `Campuri` pentru câmpuri de formular, `CampuriLoc` pentru localitate și instituție).

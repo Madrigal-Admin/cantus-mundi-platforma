@@ -13,6 +13,7 @@ Regulile complete (la fiecare modificare, la baza de date, secrete, mentenanță
 - `npm run lint` și `npm run build` trec înainte de fiecare livrare.
 - Cod nefolosit se șterge; redirecturile se țin doar pentru adrese folosite public.
 - Orice tabel nou: RLS + grant-uri explicite în aceeași migrare, iar drepturile se impun în baza de date.
+- Aspectul urmează `docs/TEMA-VIZUALA.md` (culori, text, forme, piese gata de folosit).
 - Nicio adresă de site în cod (`SITE_URL`) și nicio cheie secretă în GitHub.
 
 ## Ce conține
@@ -22,7 +23,7 @@ Regulile complete (la fiecare modificare, la baza de date, secrete, mentenanță
 - Coruri și coriști (migrarea 0007): dirijorul creează corul (ciornă), adaugă coriștii și îl trimite la confirmare (`salveaza_cor`, `trimite_cor`, `retrage_cor`, `sterge_cor`). Paginile sunt în `src/platforma/coruri/`. Ciornele le vede doar dirijorul; coriștii îi văd doar dirijorul, reprezentantul regiunii corului și Admin General. La trimitere se creează o alertă în `notificari` pentru reprezentantul regiunii (sau pentru Admin General, dacă regiunea nu are reprezentant).
 - Decizia asupra corurilor (migrarea 0008): reprezentantul regiunii corului sau Admin General (pentru orice regiune) confirmă corul sau cere clarificări (`decide_cor`); nu există „respins”. Verificările automate vin din `verificari_cor`. Paginile adminilor sunt în `src/platforma/cereri/` („Cereri de confirmat”, detaliul cererii, lista „Coruri”). Clopoțelul de notificări: `src/components/Clopotel.jsx` (`marcheaza_notificari`).
 - Cont de test: se șterge cu `supabase/scripts/sterge_cont_test.sql` (doar dirijori; șterge și corurile unde e dirijor principal).
-- Platforma la `/platforma`: un cadru comun, cu meniu pe roluri în `src/platforma/menu.js`. Secțiunile marcate `soon: true` sunt încă neconstruite. Stilul platformei este în `src/platforma.css` (aplicat doar în `.plx`).
+- Platforma la `/platforma`: un cadru comun, cu meniu pe roluri în `src/platforma/menu.js`. Secțiunile marcate `soon: true` sunt încă neconstruite. Stilul platformei este în `src/platforma.css` (aplicat doar în `.plx`), iar regulile temei vizuale sunt în `docs/TEMA-VIZUALA.md`: orice pagină nouă le respectă.
 - Culorile site-ului se schimbă din `setari_site` (cheia `design`).
 - `0001_app_info.sql` rămâne doar ca istoric (tabel de verificare a legăturii inițiale).
 

@@ -5,6 +5,7 @@ import { useAuth, etichetaRol } from '../auth/AuthContext.jsx'
 import AcasaDirijor from './AcasaDirijor.jsx'
 import { incarcaZone, numarCereri } from '../lib/cereri.js'
 import { DESCRIERI, MENIURI, menuPentru } from './menu.js'
+import { Icon } from './Icon.jsx'
 
 export function PageHeader({ titlu, text, children }) {
   useEffect(() => {
@@ -18,6 +19,19 @@ export function PageHeader({ titlu, text, children }) {
       </div>
       {children}
     </header>
+  )
+}
+
+// Un cadran din pagina de start: icoană, număr și eticheta, ca legătură către secțiune.
+export function Tile({ la, pic, tip = '', n, eticheta }) {
+  return (
+    <Link to={la} className="pl-card" title={eticheta}>
+      <span className={`pl-card-ic ${tip}`}><Icon name={pic} className="" /></span>
+      <span>
+        <span className="l">{eticheta}</span>
+        <span className="n">{n}</span>
+      </span>
+    </Link>
   )
 }
 
@@ -40,31 +54,17 @@ export function Acasa() {
     <>
       <PageHeader titlu={`Bun venit${profil?.prenume ? ', ' + profil.prenume : ''}`} text={`${etichetaRol(profil.rol)}. Imaginea de ansamblu a platformei.`} />
       <section className="pl-cards">
-        <Link to="/platforma/cereri" className="pl-card">
-          <div className="n">{n.cereri}</div>
-          <div>{esteAdmin ? 'cereri de confirmat' : 'cereri de confirmat în regiunile tale'}</div>
-        </Link>
-        <Link to="/platforma/coruri" className="pl-card">
-          <div className="n">{n.confirmate}</div>
-          <div>coruri confirmate (toată țara)</div>
-        </Link>
-        <Link to="/platforma/conturi" className="pl-card">
-          <div className="n">{n.dirijori}</div>
-          <div>dirijori cu cont</div>
-        </Link>
-        {esteAdmin && (
-          <Link to="/platforma/regiuni" className="pl-card">
-            <div className="n">{n.regiuni}</div>
-            <div>regiuni definite</div>
-          </Link>
-        )}
+        <Tile la="/platforma/cereri" pic="inbox" tip="warn" n={n.cereri} eticheta={esteAdmin ? 'Cereri de confirmat' : 'Cereri în regiunile tale'} />
+        <Tile la="/platforma/coruri" pic="music" tip="ok" n={n.confirmate} eticheta="Coruri confirmate" />
+        <Tile la="/platforma/conturi" pic="users" n={n.dirijori} eticheta="Dirijori cu cont" />
+        {esteAdmin && <Tile la="/platforma/regiuni" pic="pin" tip="gri" n={n.regiuni} eticheta="Regiuni definite" />}
       </section>
       <p className="note">Statisticile detaliate (pe regiuni, județe, mediu, vârstă) vin cu secțiunea Dashboard.</p>
     </>
   )
 }
 
-// Pagina de start a platformei: Prezentare generală pentru admini; utilizatorii merg direct la prima lor secțiune.
+// Pagina de start a platformei: Acasă pentru admini; utilizatorii merg direct la prima lor secțiune.
 export function Index() {
   const { profil, esteAdmin, esteReprezentant } = useAuth()
   if (esteAdmin || esteReprezentant) return <Acasa />

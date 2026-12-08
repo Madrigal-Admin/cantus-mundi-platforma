@@ -14,13 +14,16 @@ export const ICONS = {
   image: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6',
   sliders: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
-  bell: 'M6 17V11a6 6 0 1 1 12 0v6l2 2H4zM10 21h4',
+  plus: 'M12 5v14M5 12h14',
   cap: 'M2 9l10-5 10 5-10 5zM6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5',
   lock: 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4',
-  check: 'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9',
+  inbox: 'M22 12h-6l-2 3h-4l-2-3H2M5.5 5h13l3.5 7v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z',
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
+  tick: 'M5 12.5l4.5 4.5L19 7.5',
+  chevron: 'M9 6l6 6-6 6',
 }
 
-const acasa = { id: 'acasa', label: 'Prezentare generală', path: '/platforma', icon: 'home', end: true }
+const acasa = { id: 'acasa', label: 'Acasă', path: '/platforma', icon: 'home', end: true }
 
 export const MENIURI = {
   admin_general: [
@@ -28,13 +31,13 @@ export const MENIURI = {
     {
       grup: 'Platformă',
       items: [
-        { id: 'dashboard', label: 'Dashboard și statistici', path: '/platforma/dashboard', icon: 'chart', soon: true },
-        { id: 'cereri', label: 'Cereri de confirmat', path: '/platforma/cereri', icon: 'check', badge: 'cereri' },
+        { id: 'dashboard', label: 'Dashboard', path: '/platforma/dashboard', icon: 'chart', soon: true },
+        { id: 'cereri', label: 'Cereri de confirmat', path: '/platforma/cereri', icon: 'inbox', badge: 'cereri' },
         { id: 'coruri', label: 'Coruri', path: '/platforma/coruri', icon: 'music' },
         { id: 'conturi', label: 'Conturi', path: '/platforma/conturi', icon: 'users' },
         { id: 'regiuni', label: 'Regiuni și județe', path: '/platforma/regiuni', icon: 'pin' },
-        { id: 'evenimente', label: 'Evenimente și înscrieri', path: '/platforma/evenimente', icon: 'calendar', soon: true },
-        { id: 'adeverinte', label: 'Adeverințe și GDPR', path: '/platforma/adeverinte', icon: 'file', soon: true },
+        { id: 'evenimente', label: 'Evenimente', path: '/platforma/evenimente', icon: 'calendar', soon: true },
+        { id: 'adeverinte', label: 'GDPR și adeverințe', path: '/platforma/adeverinte', icon: 'file', soon: true },
         { id: 'materiale', label: 'Materiale și cursuri', path: '/platforma/materiale', icon: 'book', soon: true },
       ],
     },
@@ -43,7 +46,7 @@ export const MENIURI = {
       items: [
         { id: 'pagini', label: 'Pagini și secțiuni', path: '/platforma/pagini', icon: 'globe', soon: true },
         { id: 'noutati', label: 'Noutăți și galerii', path: '/platforma/noutati-site', icon: 'image', soon: true },
-        { id: 'aspect', label: 'Meniu, subsol și aspect', path: '/platforma/aspect', icon: 'sliders', soon: true },
+        { id: 'aspect', label: 'Meniu și aspect', path: '/platforma/aspect', icon: 'sliders', soon: true },
       ],
     },
   ],
@@ -53,11 +56,11 @@ export const MENIURI = {
       grup: 'Regiunea mea',
       items: [
         { id: 'dashboard', label: 'Statistici regiune', path: '/platforma/dashboard', icon: 'chart', soon: true },
-        { id: 'cereri', label: 'Cereri de confirmat', path: '/platforma/cereri', icon: 'check', badge: 'cereri' },
+        { id: 'cereri', label: 'Cereri de confirmat', path: '/platforma/cereri', icon: 'inbox', badge: 'cereri' },
         { id: 'coruri', label: 'Coruri', path: '/platforma/coruri', icon: 'music' },
         { id: 'conturi', label: 'Conturi dirijori', path: '/platforma/conturi', icon: 'users' },
-        { id: 'evenimente', label: 'Calendar și înscrieri', path: '/platforma/evenimente', icon: 'calendar', soon: true },
-        { id: 'adeverinte', label: 'Documente GDPR și adeverințe', path: '/platforma/adeverinte', icon: 'file', soon: true },
+        { id: 'evenimente', label: 'Calendar', path: '/platforma/evenimente', icon: 'calendar', soon: true },
+        { id: 'adeverinte', label: 'GDPR și adeverințe', path: '/platforma/adeverinte', icon: 'file', soon: true },
         { id: 'tichete', label: 'Tichete de sugestii', path: '/platforma/tichete', icon: 'msg', soon: true },
       ],
     },
