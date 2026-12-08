@@ -31,7 +31,7 @@ export const MENIURI = {
     {
       grup: 'Platformă',
       items: [
-        { id: 'dashboard', label: 'Dashboard', path: '/platforma/dashboard', icon: 'chart', soon: true },
+        { id: 'dashboard', label: 'Dashboard', path: '/platforma/dashboard', icon: 'chart' },
         { id: 'coruri', label: 'Coruri', path: '/platforma/coruri', icon: 'music', badge: 'de_rezolvat' },
         { id: 'dirijori', label: 'Dirijori', path: '/platforma/dirijori', icon: 'user' },
         { id: 'conturi', label: 'Admini', path: '/platforma/conturi', icon: 'lock' },
@@ -55,7 +55,7 @@ export const MENIURI = {
     {
       grup: 'Regiunea mea',
       items: [
-        { id: 'dashboard', label: 'Statistici regiune', path: '/platforma/dashboard', icon: 'chart', soon: true },
+        { id: 'dashboard', label: 'Dashboard', path: '/platforma/dashboard', icon: 'chart' },
         { id: 'coruri', label: 'Coruri', path: '/platforma/coruri', icon: 'music', badge: 'de_rezolvat' },
         { id: 'dirijori', label: 'Dirijori', path: '/platforma/dirijori', icon: 'user' },
         { id: 'evenimente', label: 'Calendar', path: '/platforma/evenimente', icon: 'calendar', soon: true },

@@ -50,7 +50,7 @@ export function Acasa() {
           supabase.from('regiuni').select('id', { count: 'exact', head: true }),
         ]).then(([deRezolvat, b, c, d]) => ({ deRezolvat, confirmate: b.count || 0, dirijori: c.count || 0, regiuni: d.count || 0 }))
       : Promise.all([incarcaListaCoruri(), incarcaListaDirijori(), incarcaRegiuniMele(profil.id)]).then(([c, d, r]) => {
-          setRegiuniMele(r)
+          setRegiuniMele(r.map((x) => x.nume))
           const mele = c.filter((x) => x.gestionez)
           return {
             deRezolvat: mele.filter((x) => x.de_rezolvat).length,

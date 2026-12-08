@@ -42,11 +42,14 @@ export async function incarcaRegiuni() {
   return (data || []).sort((a, b) => colator.compare(a.nume, b.nume))
 }
 
-// Numele regiunilor reprezentantului (pentru comutatorul „Regiunea mea / Toată țara” și pagina Acasă).
+// Regiunile reprezentantului, [{ id, nume }] (pentru comutatorul „Regiunea mea / Toată țara”, Acasă și Dashboard).
 export async function incarcaRegiuniMele(profilId) {
-  const { data, error } = await supabase.from('reprezentanti_regiuni').select('regiuni(nume)').eq('profil_id', profilId)
+  const { data, error } = await supabase.from('reprezentanti_regiuni').select('regiune_id, regiuni(nume)').eq('profil_id', profilId)
   if (error) throw error
-  return (data || []).map((x) => x.regiuni?.nume).filter(Boolean).sort((a, b) => colator.compare(a, b))
+  return (data || [])
+    .filter((x) => x.regiuni?.nume)
+    .map((x) => ({ id: x.regiune_id, nume: x.regiuni.nume }))
+    .sort((a, b) => colator.compare(a.nume, b.nume))
 }
 
 // Zona listelor pentru reprezentant: 'mele' (implicit) sau 'tara'. Aceeași alegere la Coruri și Dirijori,
@@ -58,7 +61,7 @@ export function useZona(profil, esteAdmin) {
     if (esteAdmin) return
     incarcaRegiuniMele(profil.id).then(setRegiuniMele).catch(() => setRegiuniMele([]))
   }, [profil.id, esteAdmin])
-  return { zona: esteAdmin ? 'tara' : zona, setZona, regiuniMele, comutator: !esteAdmin }
+  return { zona: esteAdmin ? 'tara' : zona, setZona, regiuniMele: regiuniMele.map((r) => r.nume), regiuniMeleIds: regiuniMele.map((r) => r.id), comutator: !esteAdmin }
 }
 
 // Mesajele din baza de date sunt deja în română; erorile tehnice primesc un text simplu.

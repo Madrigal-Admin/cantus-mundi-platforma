@@ -17,6 +17,7 @@ import { Coruri, CorulDupaRol, DoarDirijor } from './platforma/coruri/index.jsx'
 import FormularCor from './platforma/coruri/FormularCor.jsx'
 import ListaDirijori from './platforma/dirijori/ListaDirijori.jsx'
 import FisaDirijor from './platforma/dirijori/FisaDirijor.jsx'
+import Dashboard from './platforma/dashboard/Dashboard.jsx'
 import { Conturi } from './platforma/Conturi.jsx'
 import { Regiuni } from './platforma/Regiuni.jsx'
 
@@ -83,6 +84,7 @@ export default function App() {
             <Route path="coruri" element={<Coruri />}>
               <Route path=":id" element={<CorulDupaRol />} />
             </Route>
+            <Route path="dashboard" element={<DoarStaff><Dashboard /></DoarStaff>} />
             <Route path="dirijori" element={<DoarStaff><ListaDirijori /></DoarStaff>}>
               <Route path=":id" element={<FisaDirijor />} />
             </Route>

@@ -117,9 +117,9 @@
 .plx .pl-logo { display: block; padding: 2px 10px 0; }
 .plx .pl-logo img { width: 176px; height: auto; }
 .plx .pl-role { display: block; margin: 12px 10px 18px; width: fit-content; background: var(--tint); color: var(--deep); font-size: 11px; font-weight: 500; border-radius: 99px; padding: 3px 10px; }
-.plx .pl-side nav a, .plx .pl-user > a { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: 9px; font-size: 13px; font-weight: 400; color: #4a4240; }
-.plx .pl-side nav a:hover, .plx .pl-user > a:hover { background: var(--soft); opacity: 1; }
-.plx .pl-side nav a.on, .plx .pl-user > a.on { background: var(--tint); color: var(--deep); font-weight: 500; }
+.plx .pl-side nav a { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: 9px; font-size: 13px; font-weight: 400; color: #4a4240; }
+.plx .pl-side nav a:hover { background: var(--soft); opacity: 1; }
+.plx .pl-side nav a.on { background: var(--tint); color: var(--deep); font-weight: 500; }
 .plx .pl-side nav a.soon { color: var(--muted); }
 .plx .pl-badge { margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 600; display: grid; place-items: center; }
 .plx .btn-tint { background: var(--tint); color: var(--deep); border-radius: 99px; }
@@ -128,18 +128,36 @@
 .plx .pl-lbl { flex: 1; }
 .plx .pl-st { flex: 0 0 13px; width: 13px; height: 13px; color: var(--muted); }
 .plx .pl-grp { width: 100%; display: flex; justify-content: space-between; background: none; border: 0; cursor: pointer; font: inherit; padding: 16px 10px 6px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.plx .pl-user { margin-top: auto; border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 2px; }
-.plx .pl-av { display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 32px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px; font-weight: 500; }
-.plx .pl-nume { display: grid; min-width: 0; line-height: 1.25; font-weight: 500; color: var(--ink); }
-.plx .pl-nume > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.plx .pl-nume small { font-size: 12px; font-weight: 400; color: var(--muted); }
-.plx .pl-user > a { height: auto; min-height: 44px; padding: 6px 10px; }
-.plx .pl-viewas { display: grid; gap: 4px; padding: 4px 10px 8px; font-size: 12px; font-weight: 500; color: var(--muted); }
-.plx .pl-out { margin: 2px 10px 0; background: none; border: 0; padding: 8px 0; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; text-align: left; }
-.plx .pl-out:hover { color: var(--deep); }
 .plx .pl-toggle { display: none; width: 100%; background: #fff; color: var(--ink); border: 0; border-bottom: 1px solid var(--line); padding: 14px 20px; font: inherit; font-weight: 500; text-align: left; cursor: pointer; }
 .plx .pl-main { flex: 999 1 560px; min-width: 0; padding: 0 32px 40px; display: flex; flex-direction: column; gap: 18px; }
-.plx .pl-top { display: flex; align-items: center; justify-content: flex-end; min-height: 64px; margin-bottom: -18px; }
+.plx .pl-top { display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-height: 64px; margin-bottom: -18px; }
+
+/* Contul, sus în dreapta (MeniuCont.jsx) */
+.plx .cont { position: relative; }
+.plx .cont-pastila { display: flex; align-items: center; gap: 9px; height: 40px; padding: 0 12px 0 4px; border: 0; border-radius: 99px; background: #fff; box-shadow: 0 1px 2px rgba(35, 31, 30, .1); cursor: pointer; font: inherit; color: var(--ink); max-width: 260px; }
+.plx .cont-pastila:hover, .plx .cont-pastila.on { box-shadow: 0 0 0 2px #f4c2b3; }
+.plx .cont-av { display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 32px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px; font-weight: 500; }
+.plx .cont-av.mare { width: 40px; height: 40px; flex-basis: 40px; font-size: 14px; }
+.plx .cont-text { display: grid; min-width: 0; text-align: left; line-height: 1.2; }
+.plx .cont-nume { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plx .cont-rol { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.plx .cont-sag { font-size: 10px; color: var(--muted); }
+.plx .cont-meniu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: 280px; background: #fff; border: 1px solid var(--line-2); border-radius: 14px; box-shadow: 0 16px 40px rgba(35, 31, 30, .16); padding: 8px; }
+.plx .cont-cap { display: flex; align-items: center; gap: 10px; padding: 8px 10px 10px; min-width: 0; }
+.plx .cont-cap > div { min-width: 0; }
+.plx .cont-cap strong { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plx .cont-cap .meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plx .cont-sep { height: 1px; background: var(--line); margin: 6px 0; }
+.plx .cont-grup { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 6px 10px 4px; }
+.plx .cont-it { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: 0; border-radius: 9px; background: none; font: inherit; font-size: 13px; color: var(--ink); text-align: left; cursor: pointer; white-space: nowrap; }
+.plx .cont-it:hover { background: var(--soft); opacity: 1; }
+.plx .cont-it.ales { background: var(--tint); color: var(--deep); font-weight: 500; }
+.plx .cont-it.iesire { color: var(--deep); }
+.plx .cont-it svg { width: 16px; height: 16px; flex: 0 0 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.plx .cont-bif { margin-left: auto; color: var(--accent); }
+.plx .vezica { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 5px 0 12px; border-radius: 99px; background: var(--warn); color: var(--warn-ink); font-size: 12.5px; font-weight: 500; white-space: nowrap; }
+.plx .vezica svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.plx .vezica button { width: 26px; height: 26px; border: 0; border-radius: 99px; background: #fff; color: var(--warn-ink); cursor: pointer; font-size: 11px; }
 .plx .pl-head { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-start; }
 .plx .pl-head p { margin-top: 2px; color: var(--muted); font-size: 13px; }
 .plx .pl-preview { background: var(--warn); border-radius: 10px; padding: 10px 14px; font-size: 13px; }
@@ -319,6 +337,9 @@
   .plx .pl-side.open { display: flex; }
   .plx .pl-main { padding: 0 20px 40px; }
   .plx .pl-top { min-height: 56px; }
+  .plx .cont-text, .plx .cont-sag { display: none; }
+  .plx .cont-pastila { padding: 0 4px; }
+  .plx .vezica-text { display: none; }
   .plx-bara { padding: 12px 18px; }
   .plx-card { padding: 22px; }
   .plx-urmeaza, .plx .plx-decizie { position: static; max-width: none; }
@@ -523,3 +544,100 @@
 .plx .tl-citire td { color: var(--muted); }
 .plx .tl-citire td .lk { color: var(--muted); }
 .plx .tl-citire-semn { margin-left: 8px; font-size: 11px; color: var(--muted); border: 1px solid var(--line-2); border-radius: 99px; padding: 1px 8px; white-space: nowrap; }
+
+/* Dashboard: grilă de 12 coloane, rânduri cu carduri de aceeași înălțime */
+.plx .db-actiuni { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.plx .db-grila { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+.plx .db-cifre { grid-column: span 12; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+.plx .db-cifra { display: grid; align-content: start; gap: 3px; padding: 16px 18px; min-width: 0; color: var(--ink); }
+.plx .db-cifra b { font-size: 26px; font-weight: 600; line-height: 1.2; }
+.plx .db-cifra em { font-style: normal; color: var(--ok-ink); font-weight: 500; }
+.plx a.db-rezolvat { box-shadow: var(--sh), inset 0 0 0 1.5px var(--brand); text-decoration: none; }
+.plx a.db-rezolvat b { color: var(--deep); }
+.plx a.db-rezolvat:hover { opacity: 1; background: #fffaf8; }
+.plx .db-card { grid-column: span 4; display: flex; flex-direction: column; padding: 18px 20px; min-width: 0; margin: 0; }
+.plx .db-card.s8 { grid-column: span 8; }
+.plx .db-card.h-mare { min-height: 460px; }
+.plx .db-card.h-mic { min-height: 300px; }
+.plx .db-card.h-mediu { min-height: 260px; }
+.plx .db-cap { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; min-height: 38px; margin-bottom: 12px; }
+.plx .db-cap > div { min-width: 0; }
+.plx .db-cap h2 { font-size: 13px; font-weight: 600; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plx .db-sub { font-size: 11.5px; color: var(--muted); }
+.plx .db-cap .db-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plx .db-corp { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; position: relative; }
+.plx .db-cerc { display: flex; align-items: center; gap: 18px; }
+.plx .db-cerc svg { width: 140px; height: 140px; flex: 0 0 140px; }
+.plx .db-cerc-n { font-size: 24px; font-weight: 600; fill: var(--ink); }
+.plx .db-cerc-sub { font-size: 10.5px; fill: var(--muted); }
+.plx .db-legenda, .plx .db-bare { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; flex: 1; min-width: 0; }
+.plx .db-legenda button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 6px; border: 0; border-radius: 7px; background: none; font: inherit; font-size: 12.5px; color: var(--ink); cursor: pointer; text-align: left; }
+.plx .db-legenda button:hover, .plx .db-bare button:hover { background: var(--soft); }
+.plx .db-legenda button.on { background: var(--tint); }
+.plx .db-legenda i { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 10px; }
+.plx .db-legenda strong, .plx .db-bare strong { margin-left: auto; text-align: right; }
+.plx .db-bare { gap: 6px; flex: 0 0 auto; }
+.plx .db-bare li > button, .plx .db-bare li > div { display: grid; grid-template-columns: minmax(0, 104px) 1fr 34px; gap: 10px; align-items: center; width: 100%; padding: 3px 4px; border: 0; border-radius: 7px; background: none; font: inherit; font-size: 12.5px; color: var(--ink); text-align: left; }
+.plx .db-bare li > button { cursor: pointer; }
+.plx .db-bare li.stins { opacity: .4; }
+.plx .db-pista { height: 9px; border-radius: 99px; background: var(--sand); overflow: hidden; }
+.plx .db-pista > span { display: block; height: 100%; border-radius: 99px; }
+.plx .db-coloane { display: flex; align-items: stretch; gap: 5px; height: 170px; margin-top: 10px; }
+.plx .db-coloane > div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; min-width: 0; }
+.plx .db-col { width: 100%; min-height: 2px; border-radius: 5px 5px 2px 2px; }
+.plx .db-col-et { font-size: 10px; color: var(--muted); }
+.plx .db-leg-varste, .plx .db-leg-linii { display: flex; gap: 12px; flex-wrap: wrap; }
+.plx .db-leg-varste i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; }
+.plx .db-leg-linii i { display: inline-block; width: 14px; border-top: 2px solid; margin-right: 5px; vertical-align: middle; }
+.plx .db-linii { width: 100%; height: auto; }
+.plx .db-ax { font-size: 9.5px; fill: var(--muted); }
+.plx .db-mediu { display: flex; height: 28px; border-radius: 9px; overflow: hidden; }
+.plx .db-mediu button { border: 0; color: #fff; font: inherit; font-size: 12px; font-weight: 600; text-align: left; padding: 0 10px; cursor: pointer; white-space: nowrap; overflow: hidden; }
+.plx .db-mic-titlu { margin: 16px 0 6px; }
+.plx .db-marimi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; text-align: center; }
+.plx .db-marimi > div { background: var(--soft); border-radius: 10px; padding: 10px 4px; display: grid; }
+.plx .db-marimi b { font-size: 18px; font-weight: 600; }
+.plx .db-harta { position: relative; display: flex; flex-direction: column; gap: 10px; }
+.plx .db-harta svg { width: 100%; height: auto; display: block; }
+.plx .db-judet { stroke: #fff; stroke-width: 1.2; stroke-linejoin: round; cursor: pointer; transition: opacity .1s; }
+.plx .db-judet.peste { stroke: var(--ink); stroke-width: 1.8; }
+.plx .db-judet.ales { stroke: var(--ink); stroke-width: 2.6; }
+.plx .db-et { pointer-events: none; font-size: 10px; }
+.plx .db-et-cod { font-size: 10.5px; font-weight: 600; }
+.plx .db-tip { position: absolute; top: 8px; right: 8px; width: 200px; background: #fff; border-radius: 12px; box-shadow: 0 12px 30px rgba(35, 31, 30, .18); padding: 12px 14px; pointer-events: none; }
+.plx .db-tip dl { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; margin: 8px 0 0; font-size: 12px; }
+.plx .db-tip dt { margin: 0; }
+.plx .db-tip dd { margin: 0; font-weight: 600; text-align: right; }
+.plx .db-tip-act { margin-top: 8px; font-size: 11.5px; color: var(--accent); }
+.plx .db-scala { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+.plx .db-scala-bara { flex: 1; height: 8px; border-radius: 99px; background: linear-gradient(90deg, #f3efec, rgba(201, 46, 13, .3), #c92e0d); }
+.plx .db-gol { display: grid; justify-items: center; gap: 10px; text-align: center; color: var(--muted); max-width: 440px; margin: 0 auto; }
+.plx .db-gol svg { width: 34px; height: 34px; fill: none; stroke: #c9c2bd; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.plx .db-gol p { margin: 0; font-size: 13px; line-height: 1.55; }
+.plx .db-tiparit-cap { display: none; }
+@media (max-width: 1000px) {
+  .plx .db-cifre { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .plx .db-cifre > :last-child { grid-column: span 2; }
+  .plx .db-card.s8, .plx .db-card.lat { grid-column: span 12; }
+  .plx .db-card { grid-column: span 6; }
+  .plx .db-card.h-mare { min-height: 0; }
+}
+@media (max-width: 640px) {
+  .plx .db-card { grid-column: span 12; }
+  .plx .db-card.h-mic, .plx .db-card.h-mediu { min-height: 0; }
+  .plx .db-tip { position: static; width: auto; box-shadow: none; background: var(--soft); }
+  .plx .db-actiuni { width: 100%; }
+}
+
+/* Exportă PDF: se tipărește doar conținutul dashboard-ului (din fereastra de tipărire: „Salvează ca PDF”) */
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  .plx { display: block; background: #fff; min-height: 0; }
+  .plx .pl-side, .plx .pl-top, .plx .pl-toggle, .plx .pl-preview, .plx .db-actiuni, .plx .flt-etichete button, .plx .db-tip { display: none !important; }
+  .plx .pl-main { padding: 0; }
+  .plx .db-tiparit-cap { display: block; font-size: 11px; color: #6b6360; margin: -6px 0 8px; }
+  .plx .card { box-shadow: none; border: 1px solid #e5e0dc; break-inside: avoid; }
+  .plx .db-grila { gap: 10px; }
+  .plx .db-card.h-mare { min-height: 0; }
+  .plx .db-card.h-mic, .plx .db-card.h-mediu { min-height: 0; }
+}

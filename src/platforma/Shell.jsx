@@ -2,16 +2,15 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useSite } from '../components/SiteContext.jsx'
 import { useAuth, ROLURI, etichetaRol, esteRolAdmin } from '../auth/AuthContext.jsx'
-import { numeAfisat, initiale } from '../lib/nume.js'
 import { menuPentru } from './menu.js'
 import { Icon } from './Icon.jsx'
 import { DatePropiiPrima } from './DatePropii.jsx'
 import Clopotel from '../components/Clopotel.jsx'
-import Alege from '../components/Alege.jsx'
+import MeniuCont, { PastilaVeziCa } from '../components/MeniuCont.jsx'
 import { numarDeRezolvat } from '../lib/admin.js'
 
 export default function Shell() {
-  const { profil, user, esteAdmin, esteReprezentant, trebuieDate, iesire } = useAuth()
+  const { profil, esteAdmin, esteReprezentant, trebuieDate } = useAuth()
   const { settings } = useSite()
   const brand = settings.brand || {}
   const [deschis, setDeschis] = useState(false)
@@ -81,34 +80,13 @@ export default function Shell() {
           )}
         </nav>
 
-        <div className="pl-user">
-          {esteAdmin && (
-            <div className="pl-viewas">
-              <label htmlFor="vezi-ca">Vezi ca</label>
-              <Alege
-                id="vezi-ca"
-                value={previzualizare || ''}
-                onChange={(v) => setPrevizualizare(v || null)}
-                optiuni={[
-                  { valoare: '', eticheta: 'Admin General (eu)' },
-                  { valoare: 'reprezentant_zonal', eticheta: ROLURI.reprezentant_zonal },
-                  { valoare: 'dirijor', eticheta: ROLURI.dirijor },
-                  { valoare: 'corist', eticheta: ROLURI.corist },
-                ]}
-              />
-            </div>
-          )}
-          <NavLink to="/platforma/profil" className={({ isActive }) => (isActive ? 'on' : '')}>
-            <span className="pl-av" aria-hidden="true">{initiale(profil, user.email)}</span>
-            <span className="pl-nume"><span>{numeAfisat(profil) || user.email}</span><small>Profilul meu</small></span>
-          </NavLink>
-          <button className="pl-out" onClick={iesire}>Ieși din cont</button>
-        </div>
       </aside>
 
       <div className="pl-main">
         <div className="pl-top">
+          {esteAdmin && <PastilaVeziCa previzualizare={previzualizare} onRevino={() => setPrevizualizare(null)} />}
           <Clopotel />
+          <MeniuCont previzualizare={previzualizare} setPrevizualizare={setPrevizualizare} />
         </div>
         {esteAdmin && previzualizare && (
           <div className="pl-preview" role="status">
