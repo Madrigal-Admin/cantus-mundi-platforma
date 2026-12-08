@@ -42,7 +42,7 @@ Culorile platformei sunt fixe în `platforma.css`; nu se schimbă din editorul s
 5. Fiecare ecran nou se verifică și pe lățime de telefon (sub 900 px): meniul se închide, tabelele derulează în orizontală, câmpurile au 16 px.
 
 ## Piese gata de folosit
-`.card`, `.btn` (`btn-primary`, `btn-outline`, `btn-tint`, `btn-small`), `.st` (stări: `st-gri`, `st-galben`, `st-portocaliu`, `st-verde`), `.tabs` (segmente), `.bara-filtre`, `.table` în `.table-wrap`, `.pl-cards` cu `Tile` (cadran cu iconiță), `.alert` (`alert-err`, `alert-ok`, `alert-info`), `.camp` (câmp de formular), `.dl` (listă etichetă-valoare), `.cronologie`, `.plx-hero` (cardul roșu de sus, folosit la Acasă dirijor).
+`.card`, `.btn` (`btn-primary`, `btn-outline`, `btn-tint`, `btn-small`), `.st` (stări: `st-gri`, `st-galben`, `st-portocaliu`, `st-verde`, `st-albastru`), `.tabs` (segmente), `.bara-filtre`, `.table` în `.table-wrap`, `.pl-cards` cu `Tile` (cadran cu iconiță), `.alert` (`alert-err`, `alert-ok`, `alert-info`), `.camp` (câmp de formular), `.dl` (listă etichetă-valoare), `.cronologie`, `.plx-hero` (cardul roșu de sus, folosit la Acasă dirijor). Pentru liste de Admini: `TabelLista` (sortare, coloane, export, editare cu creionul ✎ care apare la trecerea peste rând) și `Grafice` (`Cifra`, `BaraSegmente`, `Clasament`, în rândul `.gr-rand`). Culorile statusului de activitate sunt în `ACTIVITATE` (`src/lib/admin.js`), nu se aleg pe loc.
 
 ## Porumbelul din meniul lateral
 

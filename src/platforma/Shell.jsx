@@ -7,7 +7,7 @@ import { menuPentru } from './menu.js'
 import { Icon } from './Icon.jsx'
 import { DatePropiiPrima } from './DatePropii.jsx'
 import Clopotel from '../components/Clopotel.jsx'
-import { incarcaZone, numarCereri } from '../lib/cereri.js'
+import { numarDeRezolvat } from '../lib/admin.js'
 
 export default function Shell() {
   const { profil, user, esteAdmin, esteReprezentant, trebuieDate, iesire } = useAuth()
@@ -23,18 +23,17 @@ export default function Shell() {
   const rolMeniu = esteAdmin && previzualizare ? previzualizare : rolReal
   const meniu = useMemo(() => menuPentru(rolMeniu), [rolMeniu])
 
-  const [cereri, setCereri] = useState(0)
+  const [deRezolvat, setDeRezolvat] = useState(0)
   const staff = esteAdmin || esteReprezentant
 
   useEffect(() => setDeschis(false), [location.pathname])
-  // Numărul cererilor de confirmat (în meniu), reîmprospătat la fiecare schimbare de pagină.
+  // Câte coruri cer acțiunea contului (insigna de la „Coruri”), reîmprospătat la fiecare schimbare de pagină.
   useEffect(() => {
     if (!staff || !profil) return
-    incarcaZone(profil, esteAdmin)
-      .then((z) => numarCereri(z, esteAdmin))
-      .then(setCereri)
-      .catch(() => setCereri(0))
-  }, [staff, profil, esteAdmin, location.pathname])
+    numarDeRezolvat()
+      .then(setDeRezolvat)
+      .catch(() => setDeRezolvat(0))
+  }, [staff, profil, location.pathname])
 
   if (!profil)
     return (
@@ -50,7 +49,7 @@ export default function Shell() {
       <span className="pl-lbl">{it.label}</span>
       {it.dupaConfirmare && <Icon name="lock" className="pl-st" label="Se deblochează după confirmare" />}
       {it.soon && !it.dupaConfirmare && <Icon name="clock" className="pl-st" label="În curând" />}
-      {it.badge === 'cereri' && cereri > 0 && <span className="pl-badge">{cereri}</span>}
+      {it.badge === 'de_rezolvat' && deRezolvat > 0 && <span className="pl-badge" title="Coruri care cer acțiunea ta">{deRezolvat}</span>}
     </NavLink>
   )
 
@@ -113,10 +112,10 @@ export default function Shell() {
         )}
         {profil.status !== 'aprobat' && (
           <div className="pl-preview" role="status">
-            Contul tău are statusul <strong>{profil.status === 'in_asteptare' ? 'în așteptare' : profil.status}</strong>. Funcțiile se activează după aprobare.
+            Contul tău este <strong>dezactivat</strong>. Pentru reactivare, scrie-i reprezentantului regiunii tale.
           </div>
         )}
-        <Outlet context={{ previzualizare: esteAdmin ? previzualizare : null }} />
+        <Outlet />
       </div>
     </div>
   )

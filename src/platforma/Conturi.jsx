@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useOutletContext } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
-import { useAuth, ROLURI, STATUSURI } from '../auth/AuthContext.jsx'
+import { useAuth, ROLURI } from '../auth/AuthContext.jsx'
 import { numeAfisat } from '../lib/nume.js'
-import { incarcaZone } from '../lib/cereri.js'
 import { PageHeader } from './pages.jsx'
 import { SITE_URL } from '../lib/config.js'
 
@@ -13,8 +11,8 @@ function Ajutor() {
   return (
     <details className="pl-help">
       <summary>Cine este Admin și cine este Utilizator?</summary>
-      <p><strong>Adminii</strong> sunt angajații care gestionează platforma: <strong>Admin General</strong> (vede și gestionează tot, inclusiv site-ul public) și <strong>Reprezentant Zonal</strong> (aprobă conturi și lucrează cu regiunile lui).</p>
-      <p><strong>Utilizatorii</strong> sunt <strong>Dirijorii</strong> (își înregistrează corurile și coriștii) și <strong>Coriștii</strong>. Dirijorii își creează singuri cont pe site și intră imediat, fără aprobare; reprezentantul regiunii confirmă mai târziu corul, împreună cu coriștii.</p>
+      <p><strong>Adminii</strong> sunt angajații care gestionează platforma: <strong>Admin General</strong> (vede și gestionează tot, inclusiv site-ul public) și <strong>Reprezentant Zonal</strong> (confirmă corurile și gestionează dirijorii din regiunile lui). Adminii primesc cont doar prin invitație.</p>
+      <p><strong>Utilizatorii</strong> sunt <strong>Dirijorii</strong>: își creează singuri cont pe site și intră imediat, fără aprobare; reprezentantul regiunii confirmă mai târziu corul, împreună cu coriștii. Dirijorii se gestionează din pagina <strong>Dirijori</strong>.</p>
     </details>
   )
 }
@@ -32,76 +30,6 @@ function useReincarcare(incarca) {
     return !error
   }
   return { eroare, ocupat, ruleaza }
-}
-
-function Utilizatori() {
-  const { user, profil, esteAdmin } = useAuth()
-  const [judeteMele, setJudeteMele] = useState(null)
-  const [rows, setRows] = useState([])
-  const [judete, setJudete] = useState({})
-  const [filtru, setFiltru] = useState('toate')
-  const [eroareIncarcare, setEroareIncarcare] = useState('')
-
-  const incarca = useCallback(async () => {
-    const [p, j] = await Promise.all([
-      supabase.from('profile').select('*, institutii!institutie_id(denumire), localitati!localitate_siruta(nume)').in('rol', ['dirijor', 'corist']).order('creat_la', { ascending: false }),
-      supabase.from('judete').select('id, nume'),
-    ])
-    setEroareIncarcare(p.error ? p.error.message : '')
-    setRows(p.data || [])
-    setJudete(Object.fromEntries((j.data || []).map((x) => [x.id, x.nume])))
-  }, [])
-  useEffect(() => {
-    incarca()
-  }, [incarca])
-  // Reprezentantul vede dirijorii din toată țara, dar modifică doar conturile din regiunile lui.
-  useEffect(() => {
-    incarcaZone(profil, esteAdmin)
-      .then((z) => setJudeteMele(z.judeteMele))
-      .catch(() => setJudeteMele(new Set()))
-  }, [profil, esteAdmin])
-  const pot = (r) => esteAdmin || Boolean(judeteMele?.has(r.judet_id))
-  const { eroare, ocupat, ruleaza } = useReincarcare(incarca)
-  const seteaza = (id, status) => ruleaza(supabase.rpc('seteaza_status', { p_profil: id, p_status: status }))
-
-  const vizibile = rows.filter((r) => filtru === 'toate' || r.status === filtru)
-  return (
-    <>
-      <div className="filters">
-        {['toate', 'aprobat', 'inactiv', 'in_asteptare', 'respins'].map((s) => (
-          <button key={s} className={`chip ${filtru === s ? 'on' : ''}`} onClick={() => setFiltru(s)}>
-            {s === 'toate' ? 'Toate' : STATUSURI[s]} ({s === 'toate' ? rows.length : rows.filter((r) => r.status === s).length})
-          </button>
-        ))}
-      </div>
-      {(eroare || eroareIncarcare) && <div className="alert alert-err" role="alert">{eroare || eroareIncarcare}</div>}
-      {vizibile.length === 0 && <p className="muted">Nu există utilizatori în această categorie.</p>}
-      <div className="table-wrap">
-        <table className="table">
-          <thead>
-            <tr><th>Nume</th><th>Contact</th><th>Județ / localitate</th><th>Rol</th><th>Status</th><th>Acțiuni</th></tr>
-          </thead>
-          <tbody>
-            {vizibile.map((r) => (
-              <tr key={r.id}>
-                <td><strong>{numeAfisat(r) || '—'}</strong><div className="meta">{r.institutii?.denumire}</div></td>
-                <td>{r.email}<div className="meta">{r.telefon}</div></td>
-                <td>{judete[r.judet_id] || '—'}<div className="meta">{r.localitati?.nume || r.localitate}</div></td>
-                <td>{ROLURI[r.rol]}</td>
-                <td><span className={`badge badge-${r.status}`}>{STATUSURI[r.status]}</span></td>
-                <td className="row-actions">
-                  {!pot(r) && <span className="meta">altă regiune</span>}
-                  {pot(r) && r.status !== 'aprobat' && <button className="btn btn-small btn-primary" disabled={ocupat} onClick={() => seteaza(r.id, 'aprobat')}>{r.status === 'in_asteptare' ? 'Aprobă' : 'Reactivează'}</button>}
-                  {pot(r) && r.status === 'in_asteptare' && <button className="btn btn-small btn-outline" disabled={ocupat} onClick={() => seteaza(r.id, 'respins')}>Respinge</button>}
-                  {pot(r) && r.status === 'aprobat' && r.id !== user.id && <button className="btn btn-small btn-outline" disabled={ocupat} onClick={() => seteaza(r.id, 'inactiv')}>Dezactivează</button>}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </>
-  )
 }
 
 function Admini() {
@@ -298,25 +226,11 @@ function Admini() {
 }
 
 export function Conturi() {
-  const { esteAdmin: adminReal } = useAuth()
-  // În previzualizarea „Reprezentant Zonal” pagina arată exact ce vede un reprezentant (fără secțiunea Admini).
-  const { previzualizare } = useOutletContext() || {}
-  const esteAdmin = adminReal && previzualizare !== 'reprezentant_zonal'
-  const [tab, setTab] = useState('utilizatori')
   return (
     <>
-      <PageHeader
-        titlu="Conturi și aprobări"
-        text={esteAdmin ? 'Adminii și utilizatorii platformei: invitații și dezactivări.' : 'Dirijorii din toată țara. Poți modifica doar conturile din regiunile tale.'}
-      />
+      <PageHeader titlu="Admini și invitații" text="Adminii platformei: invitații, tipul de admin, regiunile reprezentanților și retragerea drepturilor." />
       <Ajutor />
-      {esteAdmin && (
-        <div className="tabs" role="tablist">
-          <button role="tab" aria-selected={tab === 'utilizatori'} className={tab === 'utilizatori' ? 'on' : ''} onClick={() => setTab('utilizatori')}>Utilizatori</button>
-          <button role="tab" aria-selected={tab === 'admini'} className={tab === 'admini' ? 'on' : ''} onClick={() => setTab('admini')}>Admini</button>
-        </div>
-      )}
-      {tab === 'admini' && esteAdmin ? <Admini /> : <Utilizatori />}
+      <Admini />
     </>
   )
 }

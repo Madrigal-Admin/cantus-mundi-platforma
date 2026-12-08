@@ -38,8 +38,9 @@ Regulile de mai jos se aplică la FIECARE modificare sau funcție nouă. Verific
 - `src/auth/` – autentificare și protecția paginilor.
 - `src/lib/` – acces la baza de date și funcții comune.
 - `src/components/` – componente comune (antet, subsol, `Combobox`, `BaraSus`, `Campuri` pentru câmpuri de formular, `CampuriLoc` pentru localitate și instituție).
-- `src/platforma/coruri/` – paginile corurilor pentru dirijor (listă, formular, pagina corului).
-- `src/platforma/cereri/` – paginile adminilor pentru coruri (cereri de confirmat, detaliu și decizie).
+- `src/platforma/coruri/` – paginile corurilor: pentru dirijor (listă, formular, pagina corului) și pentru Admini (`ListaCoruri`, `FisaCor`, cu decizia asupra cererii). Aceeași adresă `/platforma/coruri/:id` arată fișa pentru Admini și pagina corului pentru dirijor (`CorulDupaRol`).
+- `src/platforma/dirijori/` – lista și fișa dirijorilor, pentru Admini.
+- `src/platforma/lista/` – piesele comune ale listelor de Admini: `TabelLista` (sortare, coloane, export, editare în tabel) și `Grafice` (cifre, bare).
 - `supabase/migrations/` – schema bazei de date.
 - `supabase/scripts/` – scripturi folosite manual (pregătirea listelor CSV, ștergerea conturilor de test); nu sunt migrări.
 
@@ -69,6 +70,15 @@ Regulile de mai jos se aplică la FIECARE modificare sau funcție nouă. Verific
 - Limită cunoscută: o persoană care are deja cont (de ex. un dirijor care devine reprezentant) nu poate fi invitată cu aceeași adresă; `invita_admin` refuză conturile existente. Dacă apare nevoia, se adaugă „acceptă invitația” din contul existent.
 - Regiunile nu fac parte din invitație (0011): reprezentantul nou intră fără regiuni, iar Adminul General primește o notificare să i le atribuie (`seteaza_regiuni_admin`). Previzualizarea „Vezi ca → Reprezentant Zonal” ascunde și secțiunea Admini, ca să arate exact ce vede un reprezentant real (drepturile reale ale Adminului General rămân neschimbate).
 - Câmpul `functie` din invitație ajunge în profil; îl folosim mai târziu la adeverințe și diplome (cine semnează).
+
+## 5e. Fișe, status de activitate, dirijor dezactivat (0012)
+- Conturile au doar două stări: `aprobat` și `inactiv` (constrângere în baza de date). „În așteptare” și „Respins” au fost scoase, împreună cu funcția nefolosită `seteaza_rol`.
+- Corul are `activitate`: activ / pasiv / inactiv. Până la calendar se pune manual (doar la corurile confirmate, în regiunea proprie). **Portiță pentru calendar:** după ce există participări la evenimente, „activ” (cel puțin un eveniment în ultimul an) și „pasiv” (doar mai demult) se calculează; „inactiv” rămâne manual. Locul de schimbat: `lista_coruri` și `editeaza_cor_admin`.
+- Statusul dirijorului nu se salvează, se calculează în `lista_dirijori`: inactiv = cont dezactivat; activ = cel puțin un cor confirmat și activ; altfel pasiv.
+- Dirijor dezactivat (`seteaza_status`): legăturile cu corurile NU se șterg. Corurile la care era principal apar „Fără dirijor” (`de_rezolvat = 'fara_dirijor'`), cu istoric și notificare `cor_fara_dirijor` către reprezentanții regiunii. La reactivare, corurile care nu au primit alt dirijor revin la el. `atribuie_dirijor` alege un dirijor principal nou (activ, cu date completate); fostul principal e scos din cor și, dacă e activ, primește notificarea `cor_preluat` (fără legătură spre cor, pentru că nu-l mai vede).
+- „De rezolvat” (insigna de la Coruri, bannerul din listă, cadranul de pe Acasă) se calculează într-un singur loc, `lista_coruri` / `numar_de_rezolvat`: cerere în așteptare, coriști noi de confirmat, cor fără dirijor activ, doar în regiunile contului.
+- Editarea de către Admini: doar corurile confirmate (cele neconfirmate le corectează dirijorul, prin clarificări) și doar câmpurile permise. Localitatea, instituția și e-mailul nu se schimbă de aici, pentru că țin de regiune, de lista instituțiilor și de autentificare. Fiecare modificare a corului intră în cronologie (`editat`).
+- Coloanele alese în liste se țin în browser (`localStorage`, cu rezervă dacă lipsește); nu sunt date de business.
 
 ## 6. Avertismente cunoscute
 - `npm audit` raportează probleme în `vite` și `esbuild` (versiunile 5.x / 0.21). Ele afectează doar serverul de dezvoltare local (`npm run dev`), nu site-ul publicat. Se rezolvă prin actualizarea majoră a lui Vite, planificată o dată pe an (stare la 7 nov 2026: neactualizat).

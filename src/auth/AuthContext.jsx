@@ -16,13 +16,6 @@ export const esteRolAdmin = (rol) => ROLURI_ADMIN.includes(rol)
 export const etichetaRol = (rol) =>
   rol === 'admin_general' ? 'Admin General' : `${esteRolAdmin(rol) ? 'Admin' : 'Utilizator'} · ${ROLURI[rol]}`
 
-export const STATUSURI = {
-  in_asteptare: 'În așteptare',
-  aprobat: 'Aprobat',
-  respins: 'Respins',
-  inactiv: 'Inactiv',
-}
-
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [profil, setProfil] = useState(null)

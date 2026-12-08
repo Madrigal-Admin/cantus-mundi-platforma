@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import { useAuth, etichetaRol } from '../auth/AuthContext.jsx'
 import AcasaDirijor from './AcasaDirijor.jsx'
-import { incarcaZone, numarCereri } from '../lib/cereri.js'
+import { numarDeRezolvat } from '../lib/admin.js'
 import { DESCRIERI, MENIURI, menuPentru } from './menu.js'
 import { Icon } from './Icon.jsx'
 
@@ -37,26 +37,26 @@ export function Tile({ la, pic, tip = '', n, eticheta }) {
 
 export function Acasa() {
   const { profil, esteAdmin } = useAuth()
-  const [n, setN] = useState({ cereri: 0, confirmate: 0, dirijori: 0, regiuni: 0 })
+  const [n, setN] = useState({ deRezolvat: 0, confirmate: 0, dirijori: 0, regiuni: 0 })
 
   useEffect(() => {
     Promise.all([
-      incarcaZone(profil, esteAdmin).then((z) => numarCereri(z, esteAdmin)),
+      numarDeRezolvat(),
       supabase.from('coruri').select('id', { count: 'exact', head: true }).eq('status', 'confirmat'),
       supabase.from('profile').select('id', { count: 'exact', head: true }).eq('rol', 'dirijor'),
       supabase.from('regiuni').select('id', { count: 'exact', head: true }),
     ])
-      .then(([cereri, b, c, d]) => setN({ cereri, confirmate: b.count || 0, dirijori: c.count || 0, regiuni: d.count || 0 }))
+      .then(([deRezolvat, b, c, d]) => setN({ deRezolvat, confirmate: b.count || 0, dirijori: c.count || 0, regiuni: d.count || 0 }))
       .catch(() => {})
-  }, [profil, esteAdmin])
+  }, [])
 
   return (
     <>
       <PageHeader titlu={`Bun venit${profil?.prenume ? ', ' + profil.prenume : ''}`} text={`${etichetaRol(profil.rol)}. Imaginea de ansamblu a platformei.`} />
       <section className="pl-cards">
-        <Tile la="/platforma/cereri" pic="inbox" tip="warn" n={n.cereri} eticheta={esteAdmin ? 'Cereri de confirmat' : 'Cereri în regiunile tale'} />
+        <Tile la="/platforma/coruri?vezi=de_rezolvat" pic="inbox" tip="warn" n={n.deRezolvat} eticheta={esteAdmin ? 'Coruri de rezolvat' : 'De rezolvat în regiunile tale'} />
         <Tile la="/platforma/coruri" pic="music" tip="ok" n={n.confirmate} eticheta="Coruri confirmate" />
-        <Tile la="/platforma/conturi" pic="users" n={n.dirijori} eticheta="Dirijori cu cont" />
+        <Tile la="/platforma/dirijori" pic="user" n={n.dirijori} eticheta="Dirijori cu cont" />
         {esteAdmin && <Tile la="/platforma/regiuni" pic="pin" tip="gri" n={n.regiuni} eticheta="Regiuni definite" />}
       </section>
       <p className="note">Statisticile detaliate (pe regiuni, județe, mediu, vârstă) vin cu secțiunea Dashboard.</p>

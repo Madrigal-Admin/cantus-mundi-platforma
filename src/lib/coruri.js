@@ -23,6 +23,9 @@ export const EVENIMENT_COR = {
   corist_scos: 'Corist scos din cor',
   dirijor_adaugat: 'Dirijor secundar adăugat',
   dirijor_scos: 'Dirijor secundar scos',
+  editat: 'Date modificate de admin',
+  dirijor_schimbat: 'Dirijor principal schimbat',
+  dirijor_inactiv: 'Dirijorul a fost dezactivat',
 }
 
 // Starea unui corist, afișată lângă nume (doar la corurile confirmate).

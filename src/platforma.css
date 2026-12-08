@@ -214,7 +214,7 @@
 .plx-primul h2 { font-size: 16px; }
 .plx-primul p { margin-top: 6px; max-width: 560px; color: var(--ink); font-size: 13px; }
 
-/* Cereri: segmente, filtre, tabele */
+/* Segmente, filtre, tabele */
 .plx .tabs { display: flex; flex-wrap: wrap; gap: 4px; width: fit-content; max-width: 100%; margin: 0; padding: 3px; background: var(--line); border-radius: 99px; border: 0; }
 .plx .tabs button { height: 28px; padding: 0 14px; border: 0; border-radius: 99px; background: transparent; color: #4a4240; font: inherit; font-size: 13px; font-weight: 400; cursor: pointer; border-bottom: 0; }
 .plx .tabs button.on { background: #fff; color: var(--deep); font-weight: 500; box-shadow: 0 1px 2px rgba(35, 31, 30, .12); border-bottom: 0; }
@@ -236,12 +236,12 @@
 .plx td.row-actions .btn { margin: 0 8px 6px 0; }
 .plx .cor-cel { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .plx .cor-av { display: grid; place-items: center; flex: 0 0 34px; height: 34px; border-radius: 50%; background: var(--tint); color: var(--deep); font-size: 12px; font-weight: 600; }
-.plx .st, .plx .badge { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 500; white-space: nowrap; }
-.plx .st-gri, .plx .badge { background: var(--sand); color: var(--muted); }
-.plx .st-galben, .plx .badge-in_asteptare { background: var(--warn); color: var(--warn-ink); }
-.plx .st-portocaliu, .plx .badge-respins { background: var(--tint); color: var(--deep); }
-.plx .st-verde, .plx .badge-aprobat { background: var(--ok); color: var(--ok-ink); }
-.plx .badge-inactiv { background: var(--sand); color: var(--muted); }
+.plx .st { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.plx .st-gri { background: var(--sand); color: var(--muted); }
+.plx .st-galben { background: var(--warn); color: var(--warn-ink); }
+.plx .st-portocaliu { background: var(--tint); color: var(--deep); }
+.plx .st-verde { background: var(--ok); color: var(--ok-ink); }
+.plx .st-albastru { background: #e6eef9; color: #1d4f91; }
 .plx .regions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 4px; }
 .plx .region { flex: 1 1 300px; background: #fff; border-radius: 14px; box-shadow: var(--sh); padding: 18px 20px; display: grid; gap: 8px; align-content: start; }
 .plx .region h3 { font-size: 15px; font-weight: 600; }
@@ -355,3 +355,73 @@
 @media (max-width: 760px) { .plx .plx-invitatie-camp { grid-template-columns: minmax(0, 1fr); } }
 .plx .plx-invitatie-camp input, .plx .plx-invitatie-camp select { height: 36px; border: 1px solid var(--line-2); border-radius: 9px; padding: 0 10px; font-family: inherit; font-size: 13px; background: #fff; color: var(--ink); width: 100%; box-sizing: border-box; }
 .plx .plx-invitatie .table th, .plx .plx-invitatie .table td { white-space: nowrap; }
+.plx .plx-invitatie-camp { align-items: start; } .plx .plx-invitatie-camp > * { margin: 0; align-self: start; display: block; }
+
+/* Liste pentru Admini (Coruri, Dirijori): tablou de sus, bara de unelte, tabel cu sortare și editare */
+.plx .gr-rand { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(260px, 1.6fr) minmax(260px, 1.6fr); gap: 12px; }
+.plx .gr-card { padding: 14px 16px; min-width: 0; }
+.plx .gr-titlu { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plx .gr-n { font-size: 24px; font-weight: 600; line-height: 1.25; margin-top: 2px; }
+.plx .gr-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plx .gr-bara { display: flex; height: 12px; border-radius: 99px; overflow: hidden; background: var(--sand); margin: 12px 0 10px; }
+.plx .gr-bara > span { display: block; height: 100%; }
+.plx .gr-legenda { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.plx .gr-legenda li { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: 12.5px; white-space: nowrap; }
+.plx .gr-legenda i { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 10px; }
+.plx .gr-clasament { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 7px; }
+.plx .gr-clasament li { display: grid; grid-template-columns: 110px 1fr 28px; gap: 10px; align-items: center; font-size: 12.5px; }
+.plx .gr-clasament strong { text-align: right; }
+.plx .gr-pista { height: 8px; border-radius: 99px; background: var(--sand); overflow: hidden; }
+.plx .gr-pista > span { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.plx .lc-atentie { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: var(--tint); border: 1px solid #f4c2b3; color: var(--deep); border-radius: 12px; padding: 10px 14px; font-size: 13px; }
+.plx .tl-unelte { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: -8px; }
+.plx .tl-spatiu { flex: 1 1 auto; }
+.plx .tl-sort { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.plx .tl-sort select { height: 30px; font: inherit; font-size: 12.5px; padding: 0 8px; border: 1px solid var(--line-2); border-radius: 9px; background: #fff; color: var(--ink); }
+.plx .tl-coloane { position: relative; }
+.plx .tl-meniu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 30; background: #fff; border: 1px solid var(--line-2); border-radius: 12px; box-shadow: 0 12px 28px rgba(35, 31, 30, .14); padding: 8px; display: grid; gap: 2px; min-width: 220px; }
+.plx .tl-meniu label { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; font-size: 13px; cursor: pointer; white-space: nowrap; }
+.plx .tl-meniu label:hover { background: var(--soft); }
+.plx .tl-meniu label.fixa { color: var(--muted); cursor: default; }
+.plx .tl-meniu label { justify-content: flex-start; }
+.plx .tl-meniu input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; flex: 0 0 16px; }
+.plx .tl-meniu .link-btn { border: 0; background: none; text-align: left; padding: 6px 8px; cursor: pointer; font-family: inherit; }
+.plx .tl-tabel td { white-space: nowrap; }
+.plx .tl-tabel td.tl-num, .plx .tl-tabel th.tl-num { text-align: right; }
+.plx .tl-th { border: 0; background: none; padding: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; }
+.plx .tl-th:hover { color: var(--ink); }
+.plx .tl-sageata { font-size: 9px; color: var(--accent); min-width: 8px; }
+.plx .tl-atentie td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.plx .tl-cel { display: inline-flex; align-items: center; gap: 6px; max-width: 360px; }
+.plx .tl-val { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.plx .tl-semn { margin-left: 8px; }
+.plx .tl-creion { border: 0; background: none; color: var(--muted); cursor: pointer; padding: 2px 4px; border-radius: 6px; font-size: 13px; line-height: 1; opacity: 0; }
+.plx .tl-tabel tr:hover .tl-creion, .plx .tl-creion:focus { opacity: 1; }
+.plx .tl-creion:hover { background: var(--sand); color: var(--accent); }
+.plx .tl-editor { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.plx .tl-editor input, .plx .tl-editor select { height: 30px; font: inherit; font-size: 13px; padding: 0 8px; border: 1px solid var(--accent); border-radius: 8px; background: #fff; min-width: 120px; }
+.plx .tl-editor .btn-small { height: 30px; padding: 0 10px; }
+.plx .tl-eroare { flex-basis: 100%; color: #8a1f06; font-size: 12px; white-space: normal; }
+@media (hover: none) { .plx .tl-creion { opacity: 1; } }
+@media (max-width: 900px) { .plx .gr-rand { grid-template-columns: 1fr; } }
+
+/* Fișele (dirijor, cor) */
+.plx .plx-sectiune > h2 + .muted, .plx .plx-sectiune > h2 + .table-wrap, .plx .plx-sectiune > h2 + p { margin-top: 10px; }
+.plx .fs-cap { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.plx .fs-form { margin-top: 14px; }
+.plx .fs-butoane { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.plx .fs-actiuni { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.plx .fs-coloana { display: grid; gap: 16px; }
+.plx .fs-cifre { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0 8px; }
+.plx .fs-cifre > div { display: grid; gap: 2px; }
+.plx .fs-cifre strong { font-size: 20px; font-weight: 600; }
+.plx .fs-cifre strong.fs-mic { font-size: 13px; font-weight: 500; }
+.plx .fs-status { display: flex; align-items: center; gap: 10px; margin: 12px 0 8px; }
+.plx .fs-status select { height: 30px; font: inherit; font-size: 13px; padding: 0 8px; border: 1px solid var(--line-2); border-radius: 9px; background: #fff; }
+.plx .fs-dirijor { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 10px 0 8px; }
+.plx .fs-alerta { box-shadow: var(--sh), inset 0 0 0 1.5px var(--accent); }
+.plx .fs-alege { margin-top: 12px; }
+.plx .fc-dreapta { flex: 1 1 300px; max-width: 380px; display: grid; gap: 16px; align-content: start; min-width: 0; }
+.plx .fc-dreapta .plx-decizie { position: static; max-width: none; }
+.plx .fc-dreapta .plx-sectiune > .btn { margin-top: 4px; }
+@media (max-width: 900px) { .plx .fc-dreapta { max-width: none; } }

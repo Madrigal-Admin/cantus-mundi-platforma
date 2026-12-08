@@ -12,11 +12,10 @@ import DoarStaff from './auth/DoarStaff.jsx'
 import Shell from './platforma/Shell.jsx'
 import { Index, InCurand } from './platforma/pages.jsx'
 import { Profil } from './platforma/DatePropii.jsx'
-import { Coruri, DoarDirijor } from './platforma/coruri/index.jsx'
-import ListaCereri from './platforma/cereri/ListaCereri.jsx'
-import DetaliuCerere from './platforma/cereri/DetaliuCerere.jsx'
+import { Coruri, CorulDupaRol, DoarDirijor } from './platforma/coruri/index.jsx'
 import FormularCor from './platforma/coruri/FormularCor.jsx'
-import PaginaCor from './platforma/coruri/PaginaCor.jsx'
+import ListaDirijori from './platforma/dirijori/ListaDirijori.jsx'
+import FisaDirijor from './platforma/dirijori/FisaDirijor.jsx'
 import { Conturi } from './platforma/Conturi.jsx'
 import { Regiuni } from './platforma/Regiuni.jsx'
 
@@ -76,14 +75,14 @@ export default function App() {
           {/* Platforma (cu autentificare), același cadru pentru toate rolurile */}
           <Route path="platforma" element={<Protejat><Shell /></Protejat>}>
             <Route index element={<Index />} />
-            <Route path="conturi" element={<DoarStaff><Conturi /></DoarStaff>} />
+            <Route path="conturi" element={<DoarStaff doarAdmin><Conturi /></DoarStaff>} />
             <Route path="regiuni" element={<DoarStaff doarAdmin><Regiuni /></DoarStaff>} />
             <Route path="profil" element={<Profil />} />
             <Route path="coruri" element={<Coruri />} />
-            <Route path="cereri" element={<DoarStaff><ListaCereri key="cereri" mod="cereri" /></DoarStaff>} />
-            <Route path="cereri/:id" element={<DoarStaff><DetaliuCerere /></DoarStaff>} />
+            <Route path="dirijori" element={<DoarStaff><ListaDirijori /></DoarStaff>} />
+            <Route path="dirijori/:id" element={<DoarStaff><FisaDirijor /></DoarStaff>} />
             <Route path="coruri/nou" element={<DoarDirijor><FormularCor key="nou" /></DoarDirijor>} />
-            <Route path="coruri/:id" element={<DoarDirijor><PaginaCor /></DoarDirijor>} />
+            <Route path="coruri/:id" element={<CorulDupaRol />} />
             <Route path="coruri/:id/editeaza" element={<DoarDirijor><FormularCor /></DoarDirijor>} />
             <Route path="*" element={<InCurand />} />
           </Route>
