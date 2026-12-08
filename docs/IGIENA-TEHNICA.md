@@ -67,6 +67,7 @@ Regulile de mai jos se aplică la FIECARE modificare sau funcție nouă. Verific
 - Metoda veche `numeste_admin` nu mai există (ștearsă în 0010, împreună cu formularul din interfață). Singura intrare în rolul de admin este invitația; `schimba_tip_admin` lucrează doar pe admini existenți și activi.
 - Protecția Adminului General: nu-ți poți schimba singur tipul, nu-ți poți retrage singur drepturile, `retrage_admin` refuză retragerea ultimului Admin General, iar `seteaza_status` refuză conturile de admin (se gestionează doar din secțiunea Admini). Astfel contul inițial nu se poate pierde pe ocolite.
 - Limită cunoscută: o persoană care are deja cont (de ex. un dirijor care devine reprezentant) nu poate fi invitată cu aceeași adresă; `invita_admin` refuză conturile existente. Dacă apare nevoia, se adaugă „acceptă invitația” din contul existent.
+- Regiunile nu fac parte din invitație (0011): reprezentantul nou intră fără regiuni, iar Adminul General primește o notificare să i le atribuie (`seteaza_regiuni_admin`). Previzualizarea „Vezi ca → Reprezentant Zonal” ascunde și secțiunea Admini, ca să arate exact ce vede un reprezentant real (drepturile reale ale Adminului General rămân neschimbate).
 - Câmpul `functie` din invitație ajunge în profil; îl folosim mai târziu la adeverințe și diplome (cine semnează).
 
 ## 6. Avertismente cunoscute

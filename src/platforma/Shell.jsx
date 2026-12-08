@@ -116,7 +116,7 @@ export default function Shell() {
             Contul tău are statusul <strong>{profil.status === 'in_asteptare' ? 'în așteptare' : profil.status}</strong>. Funcțiile se activează după aprobare.
           </div>
         )}
-        <Outlet />
+        <Outlet context={{ previzualizare: esteAdmin ? previzualizare : null }} />
       </div>
     </div>
   )

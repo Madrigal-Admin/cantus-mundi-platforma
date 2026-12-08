@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useOutletContext } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import { useAuth, ROLURI, STATUSURI } from '../auth/AuthContext.jsx'
 import { numeAfisat } from '../lib/nume.js'
@@ -110,7 +111,7 @@ function Admini() {
   const [legaturi, setLegaturi] = useState([])
   const [editat, setEditat] = useState(null) // { id, selectate: Set }
   const [invitatii, setInvitatii] = useState([])
-  const [inv, setInv] = useState({ nume: '', email: '', rol: 'reprezentant_zonal', functie: '', regiuni: new Set() })
+  const [inv, setInv] = useState({ nume: '', email: '', rol: 'reprezentant_zonal', functie: '' })
   const [codNou, setCodNou] = useState(null) // { nume, email, cod } — codul se vede o singură dată
   const [copiat, setCopiat] = useState(false)
 
@@ -119,7 +120,7 @@ function Admini() {
       supabase.from('profile').select('*').in('rol', TIPURI_ADMIN).eq('status', 'aprobat').order('nume'),
       supabase.from('regiuni').select('id, nume').order('nume'),
       supabase.from('reprezentanti_regiuni').select('*'),
-      supabase.from('invitatii_admini').select('id, email, nume, rol, regiuni, functie, stare, creat_la, expira_la, folosita_la, incercari').order('creat_la', { ascending: false }).limit(50),
+      supabase.from('invitatii_admini').select('id, email, nume, rol, functie, stare, creat_la, expira_la, folosita_la, incercari').order('creat_la', { ascending: false }).limit(50),
     ])
     setInvitatii(i.data || [])
     setRows(p.data || [])
@@ -139,11 +140,11 @@ function Admini() {
     setCopiat(false)
     setCodNou(null)
     const { data, error } = await supabase.rpc('invita_admin', {
-      p_nume: inv.nume, p_email: inv.email, p_rol: inv.rol, p_regiuni: inv.rol === 'reprezentant_zonal' ? [...inv.regiuni] : [], p_functie: inv.functie || null,
+      p_nume: inv.nume, p_email: inv.email, p_rol: inv.rol, p_functie: inv.functie || null,
     })
     if (error) return ruleaza(Promise.resolve({ error }))
     setCodNou({ nume: inv.nume.trim(), email: inv.email.trim().toLowerCase(), cod: data })
-    setInv({ nume: '', email: '', rol: inv.rol, functie: '', regiuni: new Set() })
+    setInv({ nume: '', email: '', rol: inv.rol, functie: '' })
     await incarca()
   }
   async function codNouPentru(i) {
@@ -153,11 +154,6 @@ function Admini() {
     if (error) return ruleaza(Promise.resolve({ error }))
     setCodNou({ nume: i.nume, email: i.email, cod: data })
     await incarca()
-  }
-  function bifeazaInv(rid) {
-    const s = new Set(inv.regiuni)
-    s.has(rid) ? s.delete(rid) : s.add(rid)
-    setInv({ ...inv, regiuni: s })
   }
   const mesajInvitatie = codNou && `Bună, ${codNou.nume}! Ai fost invitat în platforma Cantus Mundi. Intră pe ${SITE_URL}/cont/invitatie, scrie adresa ${codNou.email} și codul ${codNou.cod}, apoi alege-ți parola.`
   async function copiaza() {
@@ -192,7 +188,7 @@ function Admini() {
       {eroare && <div className="alert alert-err" role="alert">{eroare}</div>}
       <section className="plx-invitatie">
         <h3>Invită un admin nou</h3>
-        <p className="note">Introdu numele și e-mailul. Primești un cod pe care i-l dai persoanei; ea își alege singură parola pe pagina de invitație.</p>
+        <p className="note">Introdu numele și e-mailul. Primești un cod pe care i-l dai persoanei; ea își alege singură parola pe pagina de invitație. Regiunile unui reprezentant le atribui după ce își creează contul, din lista de mai jos.</p>
         <form onSubmit={invita}>
           <div className="plx-invitatie-camp">
             <input value={inv.nume} onChange={(e) => setInv({ ...inv, nume: e.target.value })} required placeholder="Nume și prenume" aria-label="Numele persoanei invitate" />
@@ -202,15 +198,6 @@ function Admini() {
             </select>
             <input value={inv.functie} onChange={(e) => setInv({ ...inv, functie: e.target.value })} placeholder="Funcția (opțional)" aria-label="Funcția în instituție" />
           </div>
-          {inv.rol === 'reprezentant_zonal' && (
-            <div className="checks plx-invitatie-reg">
-              <span className="meta">Regiuni:</span>
-              {regiuni.map((r) => (
-                <label key={r.id} className="check"><input type="checkbox" checked={inv.regiuni.has(r.id)} onChange={() => bifeazaInv(r.id)} />{r.nume}</label>
-              ))}
-              {regiuni.length === 0 && <span className="meta">Nu există regiuni încă. Le poți atribui și mai târziu.</span>}
-            </div>
-          )}
           <button className="btn btn-primary btn-small" disabled={ocupat}>Creează invitația</button>
         </form>
         {codNou && (
@@ -311,13 +298,16 @@ function Admini() {
 }
 
 export function Conturi() {
-  const { esteAdmin } = useAuth()
+  const { esteAdmin: adminReal } = useAuth()
+  // În previzualizarea „Reprezentant Zonal” pagina arată exact ce vede un reprezentant (fără secțiunea Admini).
+  const { previzualizare } = useOutletContext() || {}
+  const esteAdmin = adminReal && previzualizare !== 'reprezentant_zonal'
   const [tab, setTab] = useState('utilizatori')
   return (
     <>
       <PageHeader
         titlu="Conturi și aprobări"
-        text={esteAdmin ? 'Adminii și utilizatorii platformei: numiri și dezactivări.' : 'Dirijorii din toată țara. Poți modifica doar conturile din regiunile tale.'}
+        text={esteAdmin ? 'Adminii și utilizatorii platformei: invitații și dezactivări.' : 'Dirijorii din toată țara. Poți modifica doar conturile din regiunile tale.'}
       />
       <Ajutor />
       {esteAdmin && (
