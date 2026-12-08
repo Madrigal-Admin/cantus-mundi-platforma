@@ -2,14 +2,14 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, Outlet } from 'react-router-dom'
 import { supabase } from '../../lib/supabase.js'
 import { useAuth } from '../../auth/AuthContext.jsx'
-import { ACTIVITATE, incarcaListaDirijori, incarcaRegiuni, mesajEroare } from '../../lib/admin.js'
+import { ACTIVITATE, useZona, incarcaListaDirijori, incarcaRegiuni, mesajEroare } from '../../lib/admin.js'
 import { numeAfisat } from '../../lib/nume.js'
 import { formatData } from '../../lib/coruri.js'
 import { incarcaListe, norm } from '../../lib/liste.js'
 import { PageHeader } from '../pages.jsx'
 import TabelLista from '../lista/TabelLista.jsx'
 import { BaraSegmente, Cifra, Clasament, numara } from '../lista/Grafice.jsx'
-import Filtre, { EticheteFiltre, aplicaFiltre, valoriInitiale } from '../lista/Filtre.jsx'
+import Filtre, { ComutatorZona, EticheteFiltre, aplicaFiltre, valoriInitiale } from '../lista/Filtre.jsx'
 import { useDialog } from '../../components/Dialog.jsx'
 
 export const StatusDirijor = ({ activitate }) => <span className={`st ${ACTIVITATE[activitate].clasa}`}>{ACTIVITATE[activitate].eticheta}</span>
@@ -35,7 +35,8 @@ export async function schimbaStatusDirijor(r, status, confirma) {
 
 // „Dirijori” pentru Admini: persoanele care gestionează coruri, din toată țara.
 export default function ListaDirijori() {
-  const { esteAdmin } = useAuth()
+  const { profil, esteAdmin } = useAuth()
+  const { zona, setZona, regiuniMele, comutator } = useZona(profil, esteAdmin)
   const { confirma } = useDialog()
   const [randuri, setRanduri] = useState(null)
   const [regiuni, setRegiuni] = useState([])
@@ -51,23 +52,30 @@ export default function ListaDirijori() {
     )
   }, [incarca])
 
+  // Zona: reprezentantul vede implicit dirijorii din regiunea lui; „Toată țara” arată și restul, doar în citire.
+  const inZona = useMemo(
+    () => (randuri || []).filter((r) => zona === 'tara' || r.gestionez).map((r) => ({ ...r, doarCitire: !r.gestionez })),
+    [randuri, zona],
+  )
+  const schimbaZona = (z) => {
+    setZona(z)
+    if (filtre) setFiltre({ ...filtre, regiune: [] })
+  }
+
   const definitii = useMemo(() => {
-    const judete = [...new Set((randuri || []).map((r) => r.judet).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ro'))
+    const judete = [...new Set(inZona.map((r) => r.judet).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ro'))
+    const regiune = { id: 'regiune', eticheta: 'Regiune', tip: 'bife', optiuni: regiuni.map((x) => ({ valoare: x.id, eticheta: x.nume })), test: (r, x) => r.regiune_id === x }
     return [
-      {
-        id: 'regiune', eticheta: 'Regiune', tip: 'bife',
-        optiuni: [...(esteAdmin ? [] : [{ valoare: 'mele', eticheta: 'Regiunile mele' }]), ...regiuni.map((x) => ({ valoare: x.id, eticheta: x.nume }))],
-        test: (r, x) => (x === 'mele' ? r.gestionez : r.regiune_id === x),
-      },
+      ...(zona === 'tara' ? [regiune] : []),
       { id: 'status', eticheta: 'Status', tip: 'bife', optiuni: Object.entries(ACTIVITATE).map(([k, a]) => ({ valoare: k, eticheta: a.eticheta })), test: (r, x) => r.activitate === x },
       { id: 'judet', eticheta: 'Județ', tip: 'alegere', gol: 'Toate județele', optiuni: judete.map((j) => ({ valoare: j, eticheta: j })), test: (r, v) => r.judet === v },
       { id: 'functie', eticheta: 'Funcție', tip: 'alegere', optiuni: functii.map((f) => ({ valoare: f, eticheta: f })), test: (r, v) => r.functie === v },
       { id: 'coruri', eticheta: 'Număr de coruri', tip: 'interval', numar: (r) => r.nr_coruri },
     ]
-  }, [randuri, regiuni, functii, esteAdmin])
+  }, [inZona, regiuni, functii, zona])
 
-  const valori = filtre || valoriInitiale(definitii, { regiune: esteAdmin ? [] : ['mele'] })
-  const filtrate = useMemo(() => aplicaFiltre(randuri || [], definitii, valori), [randuri, definitii, valori])
+  const valori = filtre || valoriInitiale(definitii)
+  const filtrate = useMemo(() => aplicaFiltre(inZona, definitii, valori), [inZona, definitii, valori])
   const vizibile = useMemo(() => {
     const q = norm(cautare.trim())
     return q ? filtrate.filter((r) => norm(`${numeAfisat(r)} ${r.email} ${r.localitate || ''} ${r.judet || ''} ${r.institutie || ''}`).includes(q)) : filtrate
@@ -77,7 +85,12 @@ export default function ListaDirijori() {
     {
       id: 'nume', eticheta: 'Nume dirijor', fixa: true,
       valoare: (r) => [r.nume, r.prenume].filter(Boolean).join(' ') || r.email,
-      afis: (r) => <Link className="lk" to={`/platforma/dirijori/${r.id}`} state={{ dinLista: true }}>{numeAfisat(r) || r.email}</Link>,
+      afis: (r) => (
+        <span>
+          <Link className="lk" to={`/platforma/dirijori/${r.id}`} state={{ dinLista: true }}>{numeAfisat(r) || r.email}</Link>
+          {r.doarCitire && <span className="tl-citire-semn">doar citire</span>}
+        </span>
+      ),
       edit: {
         poate: (r) => r.gestionez,
         campuri: [{ cheie: 'prenume', eticheta: 'Prenume' }, { cheie: 'nume', eticheta: 'Nume' }],
@@ -120,7 +133,18 @@ export default function ListaDirijori() {
 
   return (
     <>
-      <PageHeader titlu="Dirijori" text="Persoanele care gestionează coruri, din toată țara. Click pe un dirijor deschide fișa lui." />
+      <PageHeader
+        titlu="Dirijori"
+        text={
+          !comutator
+            ? 'Persoanele care gestionează coruri, din toată țara. Click pe un dirijor deschide fișa lui.'
+            : zona === 'mele'
+              ? 'Dirijorii din regiunea ta. Doar pe ei îi poți modifica. Click pe un dirijor deschide fișa lui.'
+              : 'Dirijorii din toată țara. În afara regiunii tale poți doar să vezi.'
+        }
+      >
+        {comutator && <ComutatorZona zona={zona} setZona={schimbaZona} regiuniMele={regiuniMele} />}
+      </PageHeader>
       {eroare && <div className="alert alert-err" role="alert">{eroare}</div>}
       {!randuri && !eroare && <p className="muted">Se încarcă…</p>}
       {randuri && (

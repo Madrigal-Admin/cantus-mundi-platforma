@@ -515,3 +515,11 @@
   .plx .flt-grila { grid-template-columns: 1fr 1fr; }
   .plx .flt-panou { position: fixed; left: 16px; right: 16px; top: 80px; width: auto; max-height: calc(100vh - 100px); overflow-y: auto; }
 }
+
+/* Comutatorul de zonă al reprezentantului și rândurile din alte regiuni */
+.plx .zona { display: inline-flex; gap: 2px; padding: 3px; background: var(--line); border-radius: 99px; flex: 0 0 auto; }
+.plx .zona button { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 14px; border: 0; border-radius: 99px; background: transparent; color: #4a4240; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+.plx .zona button.on { background: #fff; color: var(--deep); font-weight: 600; box-shadow: 0 1px 2px rgba(35, 31, 30, .12); }
+.plx .tl-citire td { color: var(--muted); }
+.plx .tl-citire td .lk { color: var(--muted); }
+.plx .tl-citire-semn { margin-left: 8px; font-size: 11px; color: var(--muted); border: 1px solid var(--line-2); border-radius: 99px; padding: 1px 8px; white-space: nowrap; }

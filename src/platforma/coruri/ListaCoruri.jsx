@@ -2,14 +2,14 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, Outlet, useSearchParams } from 'react-router-dom'
 import { supabase } from '../../lib/supabase.js'
 import { useAuth } from '../../auth/AuthContext.jsx'
-import { ACTIVITATE, DE_REZOLVAT, incarcaListaCoruri, incarcaRegiuni, mesajEroare } from '../../lib/admin.js'
+import { ACTIVITATE, DE_REZOLVAT, incarcaListaCoruri, incarcaRegiuni, mesajEroare, useZona } from '../../lib/admin.js'
 import { STATUS_COR, formatData } from '../../lib/coruri.js'
 import { incarcaListe, norm } from '../../lib/liste.js'
 import { StatusCor } from './CoruriMele.jsx'
 import { PageHeader } from '../pages.jsx'
 import TabelLista from '../lista/TabelLista.jsx'
 import { BaraSegmente, Cifra } from '../lista/Grafice.jsx'
-import Filtre, { EticheteFiltre, aplicaFiltre, valoriInitiale } from '../lista/Filtre.jsx'
+import Filtre, { ComutatorZona, EticheteFiltre, aplicaFiltre, valoriInitiale } from '../lista/Filtre.jsx'
 
 const CULORI_TIP = ['#c92e0d', '#e8826c', '#5d7fb8', '#9a948f', '#d9b8ad']
 const optiuni = (lista) => (lista || []).map((v) => ({ valoare: v, eticheta: v }))
@@ -29,7 +29,8 @@ async function editeaza(id, date) {
 // „Coruri” pentru Admini: toate corurile trimise din țară, cu cele care cer acțiune marcate.
 // Cererile de confirmare se rezolvă din fișa corului.
 export default function ListaCoruri() {
-  const { esteAdmin } = useAuth()
+  const { profil, esteAdmin } = useAuth()
+  const { zona, setZona, regiuniMele, comutator } = useZona(profil, esteAdmin)
   const [params] = useSearchParams()
   const [randuri, setRanduri] = useState(null)
   const [regiuni, setRegiuni] = useState([])
@@ -49,14 +50,22 @@ export default function ListaCoruri() {
     )
   }, [incarca])
 
+  // Zona: reprezentantul vede implicit doar regiunea lui; „Toată țara” arată și restul, doar în citire.
+  const inZona = useMemo(
+    () => (randuri || []).filter((r) => zona === 'tara' || r.gestionez).map((r) => ({ ...r, doarCitire: !r.gestionez })),
+    [randuri, zona],
+  )
+  const schimbaZona = (z) => {
+    setZona(z)
+    if (filtre) setFiltre({ ...filtre, regiune: [] })
+  }
+
   const definitii = useMemo(() => {
-    const judete = [...new Set((randuri || []).map((r) => r.judet).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ro'))
+    const judete = [...new Set(inZona.map((r) => r.judet).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ro'))
+    // Filtrul „Regiune” are sens doar când vezi toată țara.
+    const regiune = { id: 'regiune', eticheta: 'Regiune', tip: 'bife', optiuni: regiuni.map((x) => ({ valoare: x.id, eticheta: x.nume })), test: (r, x) => r.regiune_id === x }
     return [
-      {
-        id: 'regiune', eticheta: 'Regiune', tip: 'bife',
-        optiuni: [...(esteAdmin ? [] : [{ valoare: 'mele', eticheta: 'Regiunile mele' }]), ...regiuni.map((x) => ({ valoare: x.id, eticheta: x.nume }))],
-        test: (r, x) => (x === 'mele' ? r.gestionez : r.regiune_id === x),
-      },
+      ...(zona === 'tara' ? [regiune] : []),
       {
         id: 'status', eticheta: 'Status', tip: 'bife',
         optiuni: [...Object.entries(ACTIVITATE).map(([k, a]) => ({ valoare: k, eticheta: a.eticheta })), { valoare: 'in_confirmare', eticheta: 'În confirmare' }],
@@ -70,11 +79,11 @@ export default function ListaCoruri() {
       { id: 'de_rezolvat', eticheta: 'De rezolvat', tip: 'comutator', text: 'Cer acțiunea mea', test: (r) => Boolean(r.de_rezolvat) },
       { id: 'fara_dirijor', eticheta: 'Fără dirijor', tip: 'comutator', text: 'Fără dirijor activ', test: (r) => !r.dirijor_activ },
     ]
-  }, [randuri, regiuni, liste, esteAdmin])
+  }, [inZona, regiuni, liste, zona])
 
   // Filtrele de la început: reprezentantul pornește cu regiunile lui; „?vezi=de_rezolvat” (de pe Acasă) arată doar ce cere acțiune.
-  const valori = filtre || valoriInitiale(definitii, { regiune: esteAdmin ? [] : ['mele'], de_rezolvat: params.get('vezi') === 'de_rezolvat' })
-  const filtrate = useMemo(() => aplicaFiltre(randuri || [], definitii, valori), [randuri, definitii, valori])
+  const valori = filtre || valoriInitiale(definitii, { de_rezolvat: params.get('vezi') === 'de_rezolvat' })
+  const filtrate = useMemo(() => aplicaFiltre(inZona, definitii, valori), [inZona, definitii, valori])
   const deRezolvat = useMemo(() => (randuri || []).filter((r) => r.de_rezolvat), [randuri])
   const vizibile = useMemo(() => {
     const q = norm(cautare.trim())
@@ -97,6 +106,7 @@ export default function ListaCoruri() {
         <span>
           <Link className="lk" to={`/platforma/coruri/${r.id}`} state={{ dinLista: true }}>{r.denumire}</Link>
           {r.de_rezolvat && r.de_rezolvat !== 'fara_dirijor' && <span className={`st ${DE_REZOLVAT[r.de_rezolvat].clasa} tl-semn`}>{DE_REZOLVAT[r.de_rezolvat].eticheta}{r.de_rezolvat === 'coristi' ? ` (${r.coristi_noi})` : ''}</span>}
+          {r.doarCitire && <span className="tl-citire-semn">doar citire</span>}
         </span>
       ),
       edit: { poate: editabil, campuri: [{ cheie: 'denumire', eticheta: 'Nume cor' }], initial: (r) => ({ denumire: r.denumire }), salveaza: (r, v) => editeaza(r.id, v) },
@@ -141,11 +151,25 @@ export default function ListaCoruri() {
 
   const numar = (k) => deRezolvat.filter((r) => r.de_rezolvat === k).length
   const doarDeRezolvat = valori.de_rezolvat
-  const comutaDeRezolvat = () => setFiltre({ ...valori, de_rezolvat: !doarDeRezolvat })
+  const comutaDeRezolvat = () => {
+    if (!doarDeRezolvat && zona === 'tara') setZona('mele')
+    setFiltre({ ...valori, de_rezolvat: !doarDeRezolvat })
+  }
 
   return (
     <>
-      <PageHeader titlu="Coruri" text="Toate corurile trimise, din toată țara. Click pe un cor deschide fișa lui; tot acolo se confirmă cererile." />
+      <PageHeader
+        titlu="Coruri"
+        text={
+          !comutator
+            ? 'Toate corurile trimise, din toată țara. Click pe un cor deschide fișa lui; tot acolo se confirmă cererile.'
+            : zona === 'mele'
+              ? 'Corurile din regiunea ta. Doar aici poți confirma și modifica. Click pe un cor deschide fișa lui.'
+              : 'Toate corurile din țară. În afara regiunii tale poți doar să vezi.'
+        }
+      >
+        {comutator && <ComutatorZona zona={zona} setZona={schimbaZona} regiuniMele={regiuniMele} />}
+      </PageHeader>
       {eroare && <div className="alert alert-err" role="alert">{eroare}</div>}
       {!randuri && !eroare && <p className="muted">Se încarcă…</p>}
       {randuri && (
@@ -153,7 +177,10 @@ export default function ListaCoruri() {
           {deRezolvat.length > 0 && (
             <div className="lc-atentie" role="status">
               <span>
-                <strong>{deRezolvat.length === 1 ? 'Un cor cere' : `${deRezolvat.length} coruri cer`} acțiunea ta:</strong>{' '}
+                <strong>
+                  {deRezolvat.length === 1 ? 'Un cor' : `${deRezolvat.length} coruri`}
+                  {comutator && regiuniMele.length === 1 ? ` din ${regiuniMele[0]}` : comutator ? ' din regiunile tale' : ''} {deRezolvat.length === 1 ? 'cere' : 'cer'} acțiunea ta:
+                </strong>{' '}
                 {[
                   numar('cerere') && `${numar('cerere')} ${numar('cerere') === 1 ? 'cerere nouă' : 'cereri noi'}`,
                   numar('coristi') && `${numar('coristi')} cu coriști noi`,

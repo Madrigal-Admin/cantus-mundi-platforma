@@ -137,3 +137,17 @@ export default function Filtre({ definitii, valori, setValori, rezultate, substa
     </div>
   )
 }
+
+// Comutatorul reprezentantului: regiunea lui (implicit) sau toată țara (restul doar în citire).
+export function ComutatorZona({ zona, setZona, regiuniMele }) {
+  const eticheta = regiuniMele.length === 1 ? regiuniMele[0] : regiuniMele.length > 1 ? `Regiunile mele (${regiuniMele.length})` : 'Regiunea mea'
+  return (
+    <div className="zona" role="radiogroup" aria-label="Ce zonă vezi">
+      <button type="button" role="radio" aria-checked={zona === 'mele'} className={zona === 'mele' ? 'on' : ''} onClick={() => setZona('mele')} title={regiuniMele.join(', ')}>
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
+        {eticheta}
+      </button>
+      <button type="button" role="radio" aria-checked={zona === 'tara'} className={zona === 'tara' ? 'on' : ''} onClick={() => setZona('tara')}>Toată țara</button>
+    </div>
+  )
+}

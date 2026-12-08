@@ -144,7 +144,7 @@ export default function TabelLista({ coloane, randuri, cheie, numeExport, sortIn
             </thead>
             <tbody>
               {sortate.map((r) => (
-                <tr key={r.id} className={r.atentie ? 'tl-atentie' : ''}>
+                <tr key={r.id} className={`${r.atentie ? 'tl-atentie' : ''} ${r.doarCitire ? 'tl-citire' : ''}`.trim() || undefined}>
                   {colVizibile.map((c) => {
                     const seEditeaza = editat?.rand === r.id && editat?.col === c.id
                     const poate = c.edit?.poate(r)

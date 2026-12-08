@@ -42,11 +42,23 @@ export async function incarcaRegiuni() {
   return (data || []).sort((a, b) => colator.compare(a.nume, b.nume))
 }
 
-// Filtrul de regiune comun listelor: „Regiunile mele” (după dreptul de a modifica), toate, sau una anume.
-export function inRegiune(r, regiune) {
-  if (regiune === 'toate') return true
-  if (regiune === 'mele') return r.gestionez
-  return r.regiune_id === regiune
+// Numele regiunilor reprezentantului (pentru comutatorul „Regiunea mea / Toată țara” și pagina Acasă).
+export async function incarcaRegiuniMele(profilId) {
+  const { data, error } = await supabase.from('reprezentanti_regiuni').select('regiuni(nume)').eq('profil_id', profilId)
+  if (error) throw error
+  return (data || []).map((x) => x.regiuni?.nume).filter(Boolean).sort((a, b) => colator.compare(a, b))
+}
+
+// Zona listelor pentru reprezentant: 'mele' (implicit) sau 'tara'. Aceeași alegere la Coruri și Dirijori,
+// ținută minte în browser. Adminul General vede mereu toată țara.
+export function useZona(profil, esteAdmin) {
+  const [zona, setZona] = usePreferinta(`cm-zona-${profil.id}`, 'mele')
+  const [regiuniMele, setRegiuniMele] = useState([])
+  useEffect(() => {
+    if (esteAdmin) return
+    incarcaRegiuniMele(profil.id).then(setRegiuniMele).catch(() => setRegiuniMele([]))
+  }, [profil.id, esteAdmin])
+  return { zona: esteAdmin ? 'tara' : zona, setZona, regiuniMele, comutator: !esteAdmin }
 }
 
 // Mesajele din baza de date sunt deja în română; erorile tehnice primesc un text simplu.
