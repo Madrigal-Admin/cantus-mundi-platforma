@@ -43,3 +43,8 @@ Culorile platformei sunt fixe în `platforma.css`; nu se schimbă din editorul s
 
 ## Piese gata de folosit
 `.card`, `.btn` (`btn-primary`, `btn-outline`, `btn-tint`, `btn-small`), `.st` (stări: `st-gri`, `st-galben`, `st-portocaliu`, `st-verde`), `.tabs` (segmente), `.bara-filtre`, `.table` în `.table-wrap`, `.pl-cards` cu `Tile` (cadran cu iconiță), `.alert` (`alert-err`, `alert-ok`, `alert-info`), `.camp` (câmp de formular), `.dl` (listă etichetă-valoare), `.cronologie`, `.plx-hero` (cardul roșu de sus, folosit la Acasă dirijor).
+
+## Porumbelul din meniul lateral
+
+- Meniul alb are porumbelul Cantus Mundi mare, roșu, la 9% opacitate (`public/brand/porumbel-meniu.png`, opacitatea e coaptă în imagine), ancorat jos-dreapta și tăiat de margine (`right -96px, bottom -60px, înălțime 440px`), în spatele meniului.
+- Bannerul de sus din Acasă (dirijor) e un tutorial: apare doar până la primul cor confirmat, apoi dispare definitiv.

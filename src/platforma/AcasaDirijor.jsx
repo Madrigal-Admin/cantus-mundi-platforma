@@ -151,6 +151,8 @@ export default function AcasaDirijor() {
       .catch(() => setCoruri([]))
   }, [])
   if (coruri === null) return <p className="muted">Se încarcă…</p>
+  // Bannerul e un mic tutorial: dispare definitiv după primul cor confirmat.
+  const areConfirmat = coruri.some((c) => c.status === 'confirmat')
   return (
     <>
       <header className="pl-head">
@@ -159,12 +161,12 @@ export default function AcasaDirijor() {
           <p>Contul tău de dirijor este activ.</p>
         </div>
       </header>
-      <CardSus coruri={coruri} />
+      {!areConfirmat && <CardSus coruri={coruri} />}
       <div className="plx-cols">
         <CorurileTale coruri={coruri} />
         <div>
           <Reprezentant />
-          <Disponibil confirmat={coruri.some((c) => c.status === 'confirmat')} />
+          <Disponibil confirmat={areConfirmat} />
         </div>
       </div>
     </>
