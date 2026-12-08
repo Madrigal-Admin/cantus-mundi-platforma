@@ -3,6 +3,8 @@ import { supabase } from '../lib/supabase.js'
 import { useAuth, ROLURI } from '../auth/AuthContext.jsx'
 import { numeAfisat } from '../lib/nume.js'
 import { PageHeader } from './pages.jsx'
+import Alege from '../components/Alege.jsx'
+import { useDialog } from '../components/Dialog.jsx'
 import { SITE_URL } from '../lib/config.js'
 
 const TIPURI_ADMIN = ['admin_general', 'reprezentant_zonal']
@@ -18,21 +20,21 @@ function Ajutor() {
 }
 
 function useReincarcare(incarca) {
-  const [eroare, setEroare] = useState('')
+  const { anunta } = useDialog()
   const [ocupat, setOcupat] = useState(false)
   async function ruleaza(promise) {
-    setEroare('')
     setOcupat(true)
     const { error } = await promise
     setOcupat(false)
-    if (error) setEroare(error.message)
+    if (error) anunta({ titlu: 'Nu s-a putut face modificarea', text: error.message, ton: 'eroare' })
     await incarca()
     return !error
   }
-  return { eroare, ocupat, ruleaza }
+  return { ocupat, ruleaza }
 }
 
 function Admini() {
+  const { confirma } = useDialog()
   const { user } = useAuth()
   const [rows, setRows] = useState([])
   const [regiuni, setRegiuni] = useState([])
@@ -58,7 +60,7 @@ function Admini() {
   useEffect(() => {
     incarca()
   }, [incarca])
-  const { eroare, ocupat, ruleaza } = useReincarcare(incarca)
+  const { ocupat, ruleaza } = useReincarcare(incarca)
 
   const numeRegiuni = (id) =>
     legaturi.filter((l) => l.profil_id === id).map((l) => regiuni.find((r) => r.id === l.regiune_id)?.nume).filter(Boolean)
@@ -113,7 +115,6 @@ function Admini() {
 
   return (
     <>
-      {eroare && <div className="alert alert-err" role="alert">{eroare}</div>}
       <section className="plx-invitatie">
         <h3>Invită un admin nou</h3>
         <p className="note">Introdu numele și e-mailul. Primești un cod pe care i-l dai persoanei; ea își alege singură parola pe pagina de invitație. Regiunile unui reprezentant le atribui după ce își creează contul, din lista de mai jos.</p>
@@ -121,9 +122,7 @@ function Admini() {
           <div className="plx-invitatie-camp">
             <input value={inv.nume} onChange={(e) => setInv({ ...inv, nume: e.target.value })} required placeholder="Nume și prenume" aria-label="Numele persoanei invitate" />
             <input type="email" required value={inv.email} onChange={(e) => setInv({ ...inv, email: e.target.value })} placeholder="E-mail" aria-label="E-mailul persoanei invitate" />
-            <select value={inv.rol} onChange={(e) => setInv({ ...inv, rol: e.target.value })} aria-label="Tipul de admin">
-              {TIPURI_ADMIN.map((t) => (<option key={t} value={t}>{ROLURI[t]}</option>))}
-            </select>
+            <Alege value={inv.rol} onChange={(v) => setInv({ ...inv, rol: v })} ariaLabel="Tipul de admin" optiuni={TIPURI_ADMIN.map((t) => ({ valoare: t, eticheta: ROLURI[t] }))} />
             <input value={inv.functie} onChange={(e) => setInv({ ...inv, functie: e.target.value })} placeholder="Funcția (opțional)" aria-label="Funcția în instituție" />
           </div>
           <button className="btn btn-primary btn-small" disabled={ocupat}>Creează invitația</button>
@@ -161,7 +160,7 @@ function Admini() {
                         {activa && <button className="btn btn-small btn-outline" disabled={ocupat} onClick={() => codNouPentru(i)}>Cod nou</button>}
                         {activa && (
                           <button className="btn btn-small btn-outline" disabled={ocupat}
-                            onClick={() => window.confirm(`Anulezi invitația pentru ${i.nume}?`) && ruleaza(supabase.rpc('anuleaza_invitatie', { p_id: i.id }))}>
+                            onClick={async () => (await confirma({ titlu: 'Anulezi invitația?', text: `Invitația pentru ${i.nume} nu va mai putea fi folosită.`, buton: 'Anulează invitația', anuleaza: 'Înapoi', pericol: true })) && ruleaza(supabase.rpc('anuleaza_invitatie', { p_id: i.id }))}>
                             Anulează
                           </button>
                         )}
@@ -185,10 +184,9 @@ function Admini() {
                 <td><strong>{numeAfisat(a) || '—'}</strong></td>
                 <td>{a.email}</td>
                 <td>
-                  <select value={a.rol} disabled={ocupat || a.id === user.id} aria-label={`Tipul de admin pentru ${a.nume || a.email}`}
-                    onChange={(e) => ruleaza(supabase.rpc('schimba_tip_admin', { p_profil: a.id, p_rol: e.target.value }))}>
-                    {TIPURI_ADMIN.map((t) => (<option key={t} value={t}>{ROLURI[t]}</option>))}
-                  </select>
+                  <Alege value={a.rol} disabled={ocupat || a.id === user.id} ariaLabel={`Tipul de admin pentru ${a.nume || a.email}`} className="alege-mic"
+                    onChange={(v) => ruleaza(supabase.rpc('schimba_tip_admin', { p_profil: a.id, p_rol: v }))}
+                    optiuni={TIPURI_ADMIN.map((t) => ({ valoare: t, eticheta: ROLURI[t] }))} />
                 </td>
                 <td>
                   {a.rol === 'admin_general' ? 'Toate' : editat?.id === a.id ? (
@@ -211,7 +209,7 @@ function Admini() {
                   ))}
                   {a.id !== user.id && (
                     <button className="btn btn-small btn-outline" disabled={ocupat}
-                      onClick={() => window.confirm(`Retragi drepturile de admin pentru ${a.nume || a.email}? Contul devine inactiv.`) && ruleaza(supabase.rpc('retrage_admin', { p_profil: a.id }))}>
+                      onClick={async () => (await confirma({ titlu: 'Retragi drepturile de admin?', text: `${a.nume || a.email} nu mai are acces de admin; contul devine inactiv.`, buton: 'Retrage drepturile', pericol: true })) && ruleaza(supabase.rpc('retrage_admin', { p_profil: a.id }))}>
                       Retrage drepturile
                     </button>
                   )}

@@ -1,41 +1,48 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, Outlet } from 'react-router-dom'
 import { supabase } from '../../lib/supabase.js'
 import { useAuth } from '../../auth/AuthContext.jsx'
-import { ACTIVITATE, inRegiune, incarcaListaDirijori, incarcaRegiuni, mesajEroare } from '../../lib/admin.js'
+import { ACTIVITATE, incarcaListaDirijori, incarcaRegiuni, mesajEroare } from '../../lib/admin.js'
 import { numeAfisat } from '../../lib/nume.js'
 import { formatData } from '../../lib/coruri.js'
 import { incarcaListe, norm } from '../../lib/liste.js'
 import { PageHeader } from '../pages.jsx'
 import TabelLista from '../lista/TabelLista.jsx'
 import { BaraSegmente, Cifra, Clasament, numara } from '../lista/Grafice.jsx'
+import Filtre, { EticheteFiltre, aplicaFiltre, valoriInitiale } from '../lista/Filtre.jsx'
+import { useDialog } from '../../components/Dialog.jsx'
 
 export const StatusDirijor = ({ activitate }) => <span className={`st ${ACTIVITATE[activitate].clasa}`}>{ACTIVITATE[activitate].eticheta}</span>
 
 const editeaza = async (id, date) => mesajEroare((await supabase.rpc('editeaza_dirijor_admin', { p_id: id, p_date: date })).error)
 
 // Dezactivarea are urmări (corurile rămân fără dirijor), de aceea cere confirmare.
-export async function schimbaStatusDirijor(r, status) {
+export async function schimbaStatusDirijor(r, status, confirma) {
   if (status === r.status) return ''
   const nume = numeAfisat(r) || r.email
-  const intrebare =
+  const ok =
     status === 'inactiv'
-      ? `Dezactivezi contul lui ${nume}?\n\nNu se mai poate autentifica, iar corurile la care este dirijor principal apar „Fără dirijor” până alegi alt dirijor. Reprezentanții regiunii primesc o notificare.`
-      : `Reactivezi contul lui ${nume}? Corurile care nu au primit între timp alt dirijor revin la el.`
-  if (!window.confirm(intrebare)) return ''
+      ? await confirma({
+          titlu: `Dezactivezi contul lui ${nume}?`,
+          text: 'Nu se mai poate autentifica. Corurile la care este dirijor principal apar „Fără dirijor” până alegi alt dirijor; reprezentanții regiunii primesc o notificare.',
+          buton: 'Dezactivează',
+          pericol: true,
+        })
+      : await confirma({ titlu: `Reactivezi contul lui ${nume}?`, text: 'Corurile care nu au primit între timp alt dirijor revin la el.', buton: 'Reactivează' })
+  if (!ok) return ''
   return mesajEroare((await supabase.rpc('seteaza_status', { p_profil: r.id, p_status: status })).error)
 }
 
 // „Dirijori” pentru Admini: persoanele care gestionează coruri, din toată țara.
 export default function ListaDirijori() {
   const { esteAdmin } = useAuth()
+  const { confirma } = useDialog()
   const [randuri, setRanduri] = useState(null)
   const [regiuni, setRegiuni] = useState([])
   const [functii, setFunctii] = useState([])
   const [eroare, setEroare] = useState('')
-  const [regiune, setRegiune] = useState(esteAdmin ? 'toate' : 'mele')
-  const [status, setStatus] = useState('toate')
   const [cautare, setCautare] = useState('')
+  const [filtre, setFiltre] = useState(null)
 
   const incarca = useCallback(async () => setRanduri(await incarcaListaDirijori()), [])
   useEffect(() => {
@@ -44,21 +51,33 @@ export default function ListaDirijori() {
     )
   }, [incarca])
 
-  const dinRegiune = useMemo(() => (randuri || []).filter((r) => inRegiune(r, regiune)), [randuri, regiune])
+  const definitii = useMemo(() => {
+    const judete = [...new Set((randuri || []).map((r) => r.judet).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ro'))
+    return [
+      {
+        id: 'regiune', eticheta: 'Regiune', tip: 'bife',
+        optiuni: [...(esteAdmin ? [] : [{ valoare: 'mele', eticheta: 'Regiunile mele' }]), ...regiuni.map((x) => ({ valoare: x.id, eticheta: x.nume }))],
+        test: (r, x) => (x === 'mele' ? r.gestionez : r.regiune_id === x),
+      },
+      { id: 'status', eticheta: 'Status', tip: 'bife', optiuni: Object.entries(ACTIVITATE).map(([k, a]) => ({ valoare: k, eticheta: a.eticheta })), test: (r, x) => r.activitate === x },
+      { id: 'judet', eticheta: 'Județ', tip: 'alegere', gol: 'Toate județele', optiuni: judete.map((j) => ({ valoare: j, eticheta: j })), test: (r, v) => r.judet === v },
+      { id: 'functie', eticheta: 'Funcție', tip: 'alegere', optiuni: functii.map((f) => ({ valoare: f, eticheta: f })), test: (r, v) => r.functie === v },
+      { id: 'coruri', eticheta: 'Număr de coruri', tip: 'interval', numar: (r) => r.nr_coruri },
+    ]
+  }, [randuri, regiuni, functii, esteAdmin])
+
+  const valori = filtre || valoriInitiale(definitii, { regiune: esteAdmin ? [] : ['mele'] })
+  const filtrate = useMemo(() => aplicaFiltre(randuri || [], definitii, valori), [randuri, definitii, valori])
   const vizibile = useMemo(() => {
     const q = norm(cautare.trim())
-    return dinRegiune.filter(
-      (r) =>
-        (status === 'toate' || r.activitate === status) &&
-        (!q || norm(`${numeAfisat(r)} ${r.email} ${r.localitate || ''} ${r.judet || ''} ${r.institutie || ''}`).includes(q)),
-    )
-  }, [dinRegiune, status, cautare])
+    return q ? filtrate.filter((r) => norm(`${numeAfisat(r)} ${r.email} ${r.localitate || ''} ${r.judet || ''} ${r.institutie || ''}`).includes(q)) : filtrate
+  }, [filtrate, cautare])
 
   const coloane = [
     {
       id: 'nume', eticheta: 'Nume dirijor', fixa: true,
       valoare: (r) => [r.nume, r.prenume].filter(Boolean).join(' ') || r.email,
-      afis: (r) => <Link className="lk" to={`/platforma/dirijori/${r.id}`}>{numeAfisat(r) || r.email}</Link>,
+      afis: (r) => <Link className="lk" to={`/platforma/dirijori/${r.id}`} state={{ dinLista: true }}>{numeAfisat(r) || r.email}</Link>,
       edit: {
         poate: (r) => r.gestionez,
         campuri: [{ cheie: 'prenume', eticheta: 'Prenume' }, { cheie: 'nume', eticheta: 'Nume' }],
@@ -77,7 +96,7 @@ export default function ListaDirijori() {
         poate: (r) => r.gestionez,
         campuri: [{ cheie: 'status', eticheta: 'Contul', optiuni: [{ valoare: 'aprobat', eticheta: 'Cont activ' }, { valoare: 'inactiv', eticheta: 'Inactiv' }] }],
         initial: (r) => ({ status: r.status }),
-        salveaza: (r, v) => schimbaStatusDirijor(r, v.status),
+        salveaza: (r, v) => schimbaStatusDirijor(r, v.status, confirma),
       },
     },
     { id: 'email', eticheta: 'E-mail', valoare: (r) => r.email },
@@ -107,36 +126,19 @@ export default function ListaDirijori() {
       {randuri && (
         <>
           <section className="gr-rand" aria-label="Pe scurt">
-            <Cifra eticheta="Total dirijori" n={dinRegiune.length} sub={`${dinRegiune.filter((r) => r.nr_coruri > 0).length} cu cel puțin un cor`} />
+            <Cifra eticheta="Total dirijori" n={filtrate.length} sub={`${filtrate.filter((r) => r.nr_coruri > 0).length} cu cel puțin un cor`} />
             <BaraSegmente
               titlu="Dirijori după status"
-              segmente={Object.entries(ACTIVITATE).map(([k, a]) => ({ eticheta: a.eticheta, culoare: a.culoare, n: dinRegiune.filter((r) => r.activitate === k).length }))}
+              segmente={Object.entries(ACTIVITATE).map(([k, a]) => ({ eticheta: a.eticheta, culoare: a.culoare, n: filtrate.filter((r) => r.activitate === k).length }))}
             />
-            <Clasament titlu="Județele cu cei mai mulți dirijori" randuri={numara(dinRegiune, (r) => r.judet, 5)} gol="Dirijorii nu și-au completat încă județul." />
+            <Clasament titlu="Județele cu cei mai mulți dirijori" randuri={numara(filtrate, (r) => r.judet, 5)} gol="Dirijorii nu și-au completat încă județul." />
           </section>
 
           <div className="bara-filtre">
-            <label>
-              <span className="sr-only">Regiunea</span>
-              <select value={regiune} onChange={(e) => setRegiune(e.target.value)}>
-                {!esteAdmin && <option value="mele">Regiunile mele</option>}
-                <option value="toate">Toate regiunile</option>
-                {regiuni.map((r) => (
-                  <option key={r.id} value={r.id}>{r.nume}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              <span className="sr-only">Status</span>
-              <select value={status} onChange={(e) => setStatus(e.target.value)}>
-                <option value="toate">Toate statusurile</option>
-                {Object.entries(ACTIVITATE).map(([k, a]) => (
-                  <option key={k} value={k}>{a.eticheta}</option>
-                ))}
-              </select>
-            </label>
             <input type="search" value={cautare} onChange={(e) => setCautare(e.target.value)} placeholder="Caută nume, e-mail, localitate" aria-label="Caută" />
+            <Filtre definitii={definitii} valori={valori} setValori={setFiltre} rezultate={filtrate.length} substantiv={['dirijor', 'dirijori']} />
           </div>
+          <EticheteFiltre definitii={definitii} valori={valori} setValori={setFiltre} />
 
           <TabelLista
             cheie="dirijori"
@@ -153,6 +155,8 @@ export default function ListaDirijori() {
           </p>
         </>
       )}
+      {/* Fișa dirijorului se deschide peste listă (ruta /platforma/dirijori/:id). */}
+      <Outlet context={{ reincarcaLista: () => incarca().catch(() => {}) }} />
     </>
   )
 }

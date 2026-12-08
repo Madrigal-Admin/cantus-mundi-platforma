@@ -7,6 +7,7 @@ import Layout from './components/Layout.jsx'
 import { PageView, NewsArticle, NotFound } from './pages/Pages.jsx'
 import { ContLayout, Login, Inregistrare, Invitatie, Resetare, ParolaNoua } from './pages/cont/Cont.jsx'
 import { AuthProvider } from './auth/AuthContext.jsx'
+import { DialogProvider } from './components/Dialog.jsx'
 import Protejat from './auth/Protejat.jsx'
 import DoarStaff from './auth/DoarStaff.jsx'
 import Shell from './platforma/Shell.jsx'
@@ -54,6 +55,7 @@ export default function App() {
   return (
     <SiteContext.Provider value={{ settings: state.settings }}>
       <AuthProvider>
+        <DialogProvider>
         <Routes>
           {/* Site public */}
           <Route element={<Layout />}>
@@ -78,15 +80,18 @@ export default function App() {
             <Route path="conturi" element={<DoarStaff doarAdmin><Conturi /></DoarStaff>} />
             <Route path="regiuni" element={<DoarStaff doarAdmin><Regiuni /></DoarStaff>} />
             <Route path="profil" element={<Profil />} />
-            <Route path="coruri" element={<Coruri />} />
-            <Route path="dirijori" element={<DoarStaff><ListaDirijori /></DoarStaff>} />
-            <Route path="dirijori/:id" element={<DoarStaff><FisaDirijor /></DoarStaff>} />
+            <Route path="coruri" element={<Coruri />}>
+              <Route path=":id" element={<CorulDupaRol />} />
+            </Route>
+            <Route path="dirijori" element={<DoarStaff><ListaDirijori /></DoarStaff>}>
+              <Route path=":id" element={<FisaDirijor />} />
+            </Route>
             <Route path="coruri/nou" element={<DoarDirijor><FormularCor key="nou" /></DoarDirijor>} />
-            <Route path="coruri/:id" element={<CorulDupaRol />} />
             <Route path="coruri/:id/editeaza" element={<DoarDirijor><FormularCor /></DoarDirijor>} />
             <Route path="*" element={<InCurand />} />
           </Route>
         </Routes>
+        </DialogProvider>
       </AuthProvider>
     </SiteContext.Provider>
   )

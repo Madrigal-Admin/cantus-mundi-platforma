@@ -7,6 +7,7 @@ import { menuPentru } from './menu.js'
 import { Icon } from './Icon.jsx'
 import { DatePropiiPrima } from './DatePropii.jsx'
 import Clopotel from '../components/Clopotel.jsx'
+import Alege from '../components/Alege.jsx'
 import { numarDeRezolvat } from '../lib/admin.js'
 
 export default function Shell() {
@@ -82,15 +83,20 @@ export default function Shell() {
 
         <div className="pl-user">
           {esteAdmin && (
-            <label className="pl-viewas">
-              Vezi ca
-              <select value={previzualizare || ''} onChange={(e) => setPrevizualizare(e.target.value || null)}>
-                <option value="">Admin General (eu)</option>
-                <option value="reprezentant_zonal">{ROLURI.reprezentant_zonal}</option>
-                <option value="dirijor">{ROLURI.dirijor}</option>
-                <option value="corist">{ROLURI.corist}</option>
-              </select>
-            </label>
+            <div className="pl-viewas">
+              <label htmlFor="vezi-ca">Vezi ca</label>
+              <Alege
+                id="vezi-ca"
+                value={previzualizare || ''}
+                onChange={(v) => setPrevizualizare(v || null)}
+                optiuni={[
+                  { valoare: '', eticheta: 'Admin General (eu)' },
+                  { valoare: 'reprezentant_zonal', eticheta: ROLURI.reprezentant_zonal },
+                  { valoare: 'dirijor', eticheta: ROLURI.dirijor },
+                  { valoare: 'corist', eticheta: ROLURI.corist },
+                ]}
+              />
+            </div>
           )}
           <NavLink to="/platforma/profil" className={({ isActive }) => (isActive ? 'on' : '')}>
             <span className="pl-av" aria-hidden="true">{initiale(profil, user.email)}</span>

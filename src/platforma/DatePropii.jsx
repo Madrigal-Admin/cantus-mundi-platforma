@@ -8,6 +8,7 @@ import { incarcaJudete, incarcaListe } from '../lib/liste.js'
 import useListeJudet from '../lib/useListeJudet.js'
 import { imparteNumele } from '../lib/nume.js'
 import { PageHeader } from './pages.jsx'
+import { useDialog } from '../components/Dialog.jsx'
 
 const TELEFON = /^[0-9 +().-]{7,20}$/
 
@@ -40,8 +41,7 @@ function Formular({ prima }) {
   const [judete, setJudete] = useState([])
   const [liste, setListe] = useState({})
   const listeJudet = useListeJudet(f.judet, f.localitate)
-  const [eroare, setEroare] = useState('')
-  const [mesaj, setMesaj] = useState('')
+  const { anunta } = useDialog()
   const [ocupat, setOcupat] = useState(false)
   const set = (k) => (v) => setF((s) => ({ ...s, [k]: v }))
 
@@ -52,30 +52,28 @@ function Formular({ prima }) {
         setJudete(j)
         setListe(l)
       })
-      .catch(() => setEroare('Listele nu s-au putut încărca. Reîncarcă pagina.'))
-  }, [dirijor])
+      .catch(() => anunta({ titlu: 'Atenție', text: 'Listele nu s-au putut încărca. Reîncarcă pagina.', ton: 'eroare' }))
+  }, [dirijor, anunta])
 
   const schimbaJudet = (v) => setF((s) => ({ ...s, judet: v, localitate: '', localitateText: '', institutie: '', instDen: '', instTip: '' }))
   const faraLista = listeJudet.faraLista
 
   async function salveaza(e) {
     e.preventDefault()
-    setEroare('')
-    setMesaj('')
     const telefon = f.telefon.trim()
-    if (!f.nume.trim() || !f.prenume.trim()) return setEroare('Completează numele și prenumele.')
-    if (telefon && !TELEFON.test(telefon)) return setEroare('Numărul de telefon nu pare valid.')
+    if (!f.nume.trim() || !f.prenume.trim()) return anunta({ titlu: 'Atenție', text: 'Completează numele și prenumele.', ton: 'eroare' })
+    if (telefon && !TELEFON.test(telefon)) return anunta({ titlu: 'Atenție', text: 'Numărul de telefon nu pare valid.', ton: 'eroare' })
 
     let parametri = { p_nume: f.nume, p_prenume: f.prenume, p_telefon: telefon || null }
     if (dirijor) {
-      if (!telefon) return setEroare('Completează numărul de telefon.')
-      if (!f.judet) return setEroare('Alege județul.')
-      if (faraLista ? !f.localitateText.trim() : !f.localitate) return setEroare(faraLista ? 'Scrie localitatea (oraș, țară).' : 'Alege localitatea din listă.')
-      if (!f.institutie) return setEroare('Alege instituția sau „Altă instituție”.')
-      if (f.institutie === ALTA && (f.instDen.trim().length < 3 || !f.instTip)) return setEroare('Completează denumirea și tipul instituției.')
-      if (!f.functie) return setEroare('Alege funcția.')
-      if (!profil.acord_termeni_la && !f.acordTermeni) return setEroare('Trebuie să accepți Termenii de utilizare și Nota de informare.')
-      if (!profil.acord_date_la && !f.acordDate) return setEroare('Trebuie să fii de acord cu prelucrarea datelor tale personale.')
+      if (!telefon) return anunta({ titlu: 'Atenție', text: 'Completează numărul de telefon.', ton: 'eroare' })
+      if (!f.judet) return anunta({ titlu: 'Atenție', text: 'Alege județul.', ton: 'eroare' })
+      if (faraLista ? !f.localitateText.trim() : !f.localitate) return anunta({ titlu: 'Atenție', text: faraLista ? 'Scrie localitatea (oraș, țară).' : 'Alege localitatea din listă.', ton: 'eroare' })
+      if (!f.institutie) return anunta({ titlu: 'Atenție', text: 'Alege instituția sau „Altă instituție”.', ton: 'eroare' })
+      if (f.institutie === ALTA && (f.instDen.trim().length < 3 || !f.instTip)) return anunta({ titlu: 'Atenție', text: 'Completează denumirea și tipul instituției.', ton: 'eroare' })
+      if (!f.functie) return anunta({ titlu: 'Atenție', text: 'Alege funcția.', ton: 'eroare' })
+      if (!profil.acord_termeni_la && !f.acordTermeni) return anunta({ titlu: 'Atenție', text: 'Trebuie să accepți Termenii de utilizare și Nota de informare.', ton: 'eroare' })
+      if (!profil.acord_date_la && !f.acordDate) return anunta({ titlu: 'Atenție', text: 'Trebuie să fii de acord cu prelucrarea datelor tale personale.', ton: 'eroare' })
       parametri = {
         ...parametri,
         p_judet_id: Number(f.judet),
@@ -96,11 +94,11 @@ function Formular({ prima }) {
     const { error } = await supabase.rpc('salveaza_date_proprii', parametri)
     if (error) {
       setOcupat(false)
-      return setEroare(error.message)
+      return anunta({ titlu: 'Atenție', text: error.message, ton: 'eroare' })
     }
     await reincarca()
     setOcupat(false)
-    if (!prima) setMesaj('Modificările au fost salvate.')
+    if (!prima) anunta({ titlu: 'Gata', text: 'Modificările au fost salvate.' })
   }
 
   const campuriDirijor = dirijor && (
@@ -187,8 +185,7 @@ function Formular({ prima }) {
         {campuriDirijor}
       </section>
       {acorduri}
-      {(eroare || listeJudet.eroare) && <div className="alert alert-err" role="alert">{eroare || listeJudet.eroare}</div>}
-      {mesaj && <div className="alert alert-ok" role="status">{mesaj}</div>}
+      {listeJudet.eroare && <div className="alert alert-err" role="alert">{listeJudet.eroare}</div>}
       <div>
         <button className="btn btn-primary" disabled={ocupat}>{ocupat ? 'Se salvează…' : prima ? 'Salvează și intră în cont' : 'Salvează'}</button>
       </div>

@@ -9,6 +9,7 @@ import useListeJudet from '../../lib/useListeJudet.js'
 import { STATUS_COR, editabil, incarcaCor, numeCor } from '../../lib/coruri.js'
 import TabelCoristi, { coristGol, randGol } from './TabelCoristi.jsx'
 import { PageHeader } from '../pages.jsx'
+import { useDialog } from '../../components/Dialog.jsx'
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 
@@ -65,8 +66,7 @@ export default function FormularCor() {
   const [coristi, setCoristi] = useState(() => [coristGol()])
   const [judete, setJudete] = useState([])
   const [liste, setListe] = useState({})
-  const [eroare, setEroare] = useState('')
-  const [mesaj, setMesaj] = useState('')
+  const { confirma, anunta } = useDialog()
   const [ocupat, setOcupat] = useState(false)
   const listeJudet = useListeJudet(f.judet, f.localitate)
   const set = (k) => (v) => setF((s) => ({ ...s, [k]: v }))
@@ -77,8 +77,8 @@ export default function FormularCor() {
         setJudete(j)
         setListe(l)
       })
-      .catch(() => setEroare('Listele nu s-au putut încărca. Reîncarcă pagina.'))
-  }, [])
+      .catch(() => anunta({ titlu: 'Atenție', text: 'Listele nu s-au putut încărca. Reîncarcă pagina.', ton: 'eroare' }))
+  }, [anunta])
 
   useEffect(() => {
     if (!idRuta) return
@@ -89,8 +89,8 @@ export default function FormularCor() {
         setF(dinCor(c))
         setCoristi(c.coristi.length ? coristiDin(c.coristi) : [coristGol()])
       })
-      .catch(() => setEroare('Corul nu s-a putut încărca. Reîncarcă pagina.'))
-  }, [idRuta])
+      .catch(() => anunta({ titlu: 'Atenție', text: 'Corul nu s-a putut încărca. Reîncarcă pagina.', ton: 'eroare' }))
+  }, [idRuta, anunta])
 
   useEffect(() => {
     document.title = `${idRuta ? 'Editează corul' : 'Adaugă cor'} · Cantus Mundi`
@@ -113,11 +113,9 @@ export default function FormularCor() {
   }
 
   async function salveaza(trimite) {
-    setEroare('')
-    setMesaj('')
     const problema = verifica(trimite)
-    if (problema) return setEroare(problema)
-    if (trimite && !window.confirm('Trimiți corul la confirmare? Cât timp cererea este în așteptare nu o mai poți modifica (o poți retrage).')) return
+    if (problema) return anunta({ titlu: 'Atenție', text: problema, ton: 'eroare' })
+    if (trimite && !(await confirma({ titlu: 'Trimiți corul la confirmare?', text: 'Cât timp cererea este în așteptare nu o mai poți modifica (o poți retrage).', buton: 'Trimite' }))) return
 
     const p_cor = {
       tip_formatie: f.tip_formatie,
@@ -144,14 +142,14 @@ export default function FormularCor() {
     const { data: idCor, error } = await supabase.rpc('salveaza_cor', { p_id: cor.id || null, p_cor, p_coristi })
     if (error) {
       setOcupat(false)
-      return setEroare(error.message)
+      return anunta({ titlu: 'Atenție', text: error.message, ton: 'eroare' })
     }
     if (trimite) {
       const { error: e2 } = await supabase.rpc('trimite_cor', { p_id: idCor })
       if (!e2) return navigate(`/platforma/coruri/${idCor}`, { state: { mesaj: 'Corul a fost trimis la confirmare.' } })
-      setEroare(`Ciorna a fost salvată, dar nu s-a putut trimite: ${e2.message}`)
+      anunta({ titlu: 'Atenție', text: `Ciorna a fost salvată, dar nu s-a putut trimite: ${e2.message}`, ton: 'eroare' })
     } else {
-      setMesaj('Ciorna a fost salvată. Poți reveni oricând din „Corurile mele”.')
+      anunta({ titlu: 'Gata', text: 'Ciorna a fost salvată. Poți reveni oricând din „Corurile mele”.' })
     }
     // Reîncărcăm din baza de date: coriștii noi primesc id, iar „Altă instituție” devine instituție din listă.
     const proaspat = await incarcaCor(idCor)
@@ -254,8 +252,7 @@ export default function FormularCor() {
             <p className="hint">Logo și fotografie: în curând.</p>
           </section>
 
-          {(eroare || listeJudet.eroare) && <div className="alert alert-err" role="alert">{eroare || listeJudet.eroare}</div>}
-          {mesaj && <div className="alert alert-ok" role="status">{mesaj}</div>}
+          {listeJudet.eroare && <div className="alert alert-err" role="alert">{listeJudet.eroare}</div>}
           <div className="butoane">
             <button type="button" className="btn btn-primary" disabled={ocupat} onClick={() => salveaza(true)}>
               {cor.status === 'clarificari' ? 'Retrimite la confirmare' : 'Trimite la confirmare'}

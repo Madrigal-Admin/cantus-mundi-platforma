@@ -1,17 +1,18 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { PageHeader } from './pages.jsx'
+import { useDialog } from '../components/Dialog.jsx'
 
 const GOL = { id: null, nume: '', judete: new Set(), reprezentanti: new Set() }
 
 export function Regiuni() {
+  const { confirma, anunta } = useDialog()
   const [regiuni, setRegiuni] = useState([])
   const [judete, setJudete] = useState([])
   const [reps, setReps] = useState([])
   const [legaturi, setLegaturi] = useState([])
   const [form, setForm] = useState(null)
   const [cauta, setCauta] = useState('')
-  const [eroare, setEroare] = useState('')
   const [ocupat, setOcupat] = useState(false)
 
   const incarca = useCallback(async () => {
@@ -34,7 +35,6 @@ export function Regiuni() {
   const numeRep = (id) => reps.find((x) => x.id === id)?.nume || reps.find((x) => x.id === id)?.email || '—'
 
   function deschide(r) {
-    setEroare('')
     setCauta('')
     setForm(
       r
@@ -53,12 +53,11 @@ export function Regiuni() {
     setForm({ ...form, [camp]: s })
   }
   async function ruleaza(promise, inchide = true) {
-    setEroare('')
     setOcupat(true)
     const { error } = await promise
     setOcupat(false)
     if (error) {
-      setEroare(error.message.includes('duplicate') ? 'Există deja o regiune cu acest nume.' : error.message)
+      anunta({ titlu: 'Nu s-a putut salva', text: error.message.includes('duplicate') ? 'Există deja o regiune cu acest nume.' : error.message, ton: 'eroare' })
       return
     }
     if (inchide) setForm(null)
@@ -68,8 +67,9 @@ export function Regiuni() {
     e.preventDefault()
     ruleaza(supabase.rpc('salveaza_regiune', { p_id: form.id, p_nume: form.nume, p_judete: [...form.judete], p_reprezentanti: [...form.reprezentanti] }))
   }
-  const sterge = () => {
-    if (window.confirm(`Ștergi regiunea „${form.nume}”? Județele ei rămân fără regiune. Istoricul nu se mută.`)) ruleaza(supabase.rpc('sterge_regiune', { p_id: form.id }))
+  const sterge = async () => {
+    if (await confirma({ titlu: `Ștergi regiunea „${form.nume}”?`, text: 'Județele ei rămân fără regiune. Istoricul nu se mută.', buton: 'Șterge regiunea', pericol: true }))
+      ruleaza(supabase.rpc('sterge_regiune', { p_id: form.id }))
   }
 
   const fara = judete.filter((j) => !j.regiune_id)
@@ -80,7 +80,6 @@ export function Regiuni() {
       <PageHeader titlu="Regiuni și județe" text="O regiune grupează județe și are unul sau mai mulți reprezentanți. Totul se poate modifica oricând.">
         {!form && <button className="btn btn-primary btn-small" onClick={() => deschide(null)}>+ Regiune nouă</button>}
       </PageHeader>
-      {eroare && <div className="alert alert-err" role="alert">{eroare}</div>}
 
       {form && (
         <form className="card-form" onSubmit={salveaza}>

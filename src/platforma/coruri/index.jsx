@@ -1,3 +1,4 @@
+import { useOutlet } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext.jsx'
 import { InCurand } from '../pages.jsx'
 import CoruriMele from './CoruriMele.jsx'
@@ -12,14 +13,16 @@ export function DoarDirijor({ children }) {
 }
 
 // „/platforma/coruri”: dirijorul își vede corurile; Adminii, lista tuturor corurilor trimise.
+// „/platforma/coruri/:id”: pentru Admini, fișa se deschide peste listă; pentru dirijor, pagina corului lui.
 export function Coruri() {
   const { profil, esteAdmin, esteReprezentant } = useAuth()
+  const copil = useOutlet()
   if (esteAdmin || esteReprezentant) return <ListaCoruri />
-  return profil.rol === 'dirijor' ? <CoruriMele /> : <InCurand />
+  if (profil.rol !== 'dirijor') return <InCurand />
+  return copil || <CoruriMele />
 }
 
-// „/platforma/coruri/:id”: aceeași adresă pentru toți (și în notificări);
-// Adminii văd fișa corului, dirijorul pagina corului lui.
+// Ce se deschide la „/platforma/coruri/:id” (aceeași adresă și în notificări).
 export function CorulDupaRol() {
   const { profil, esteAdmin, esteReprezentant } = useAuth()
   if (esteAdmin || esteReprezentant) return <FisaCor />

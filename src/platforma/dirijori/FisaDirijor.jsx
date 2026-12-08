@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom'
 import { supabase } from '../../lib/supabase.js'
 import { ACTIVITATE, incarcaListaCoruri, incarcaListaDirijori, mesajEroare } from '../../lib/admin.js'
 import { formatData } from '../../lib/coruri.js'
 import { incarcaListe } from '../../lib/liste.js'
 import { numeAfisat } from '../../lib/nume.js'
 import { Camp, Select, dinListe } from '../../components/Campuri.jsx'
-import { PageHeader } from '../pages.jsx'
+import { Fisa, useDialog } from '../../components/Dialog.jsx'
 import { StatusLista } from '../coruri/ListaCoruri.jsx'
 import { StatusDirijor, schimbaStatusDirijor } from './ListaDirijori.jsx'
 
@@ -20,14 +20,13 @@ function Rand({ eticheta, children }) {
 }
 
 function DateContact({ d, functii, onSalvat }) {
+  const { anunta } = useDialog()
   const [editez, setEditez] = useState(false)
   const [f, setF] = useState(null)
-  const [eroare, setEroare] = useState('')
   const [ocupat, setOcupat] = useState(false)
 
   function incepe() {
     setF({ prenume: d.prenume || '', nume: d.nume || '', telefon: d.telefon || '', functie: d.functie || '' })
-    setEroare('')
     setEditez(true)
   }
   async function salveaza(e) {
@@ -35,7 +34,7 @@ function DateContact({ d, functii, onSalvat }) {
     setOcupat(true)
     const { error } = await supabase.rpc('editeaza_dirijor_admin', { p_id: d.id, p_date: f })
     setOcupat(false)
-    if (error) return setEroare(mesajEroare(error))
+    if (error) return anunta({ titlu: 'Nu s-a putut salva', text: mesajEroare(error), ton: 'eroare' })
     setEditez(false)
     onSalvat('Datele dirijorului au fost salvate.')
   }
@@ -54,7 +53,6 @@ function DateContact({ d, functii, onSalvat }) {
             <Camp label="Telefon">{(id) => <input id={id} value={f.telefon} onChange={(e) => setF({ ...f, telefon: e.target.value })} maxLength={20} inputMode="tel" />}</Camp>
             <Camp label="Funcție">{(id) => <Select id={id} value={f.functie} onChange={(v) => setF({ ...f, functie: v })} optiuni={dinListe(functii)} gol="—" />}</Camp>
           </div>
-          {eroare && <div className="alert alert-err" role="alert">{eroare}</div>}
           <div className="fs-butoane">
             <button className="btn btn-primary" disabled={ocupat}>Salvează</button>
             <button type="button" className="btn btn-outline" disabled={ocupat} onClick={() => setEditez(false)}>Renunță</button>
@@ -76,14 +74,18 @@ function DateContact({ d, functii, onSalvat }) {
   )
 }
 
-// Fișa unui dirijor, pentru Admini: date de contact, corurile lui, status și dezactivare.
+// Fișa unui dirijor, pentru Admini, deschisă peste lista dirijorilor: date de contact, corurile lui, status și dezactivare.
 export default function FisaDirijor() {
   const { id } = useParams()
+  const navigate = useNavigate()
+  const { state } = useLocation()
+  const { reincarcaLista } = useOutletContext() || {}
+  const { confirma, anunta } = useDialog()
+  const inchide = useCallback(() => (state?.dinLista ? navigate(-1) : navigate('/platforma/dirijori', { replace: true })), [state, navigate])
   const [d, setD] = useState(null)
   const [coruri, setCoruri] = useState([])
   const [functii, setFunctii] = useState([])
   const [eroare, setEroare] = useState('')
-  const [mesaj, setMesaj] = useState('')
   const [ocupat, setOcupat] = useState(false)
 
   const incarca = useCallback(async () => {
@@ -105,39 +107,46 @@ export default function FisaDirijor() {
   }, [incarca])
 
   const dupa = (m) => {
-    setMesaj(m)
+    anunta({ titlu: 'Gata', text: m })
     incarca().catch(() => {})
+    reincarcaLista?.()
   }
 
   async function schimbaStatus(status) {
-    setEroare('')
     setOcupat(true)
-    const err = await schimbaStatusDirijor(d, status)
+    const err = await schimbaStatusDirijor(d, status, confirma)
     setOcupat(false)
-    if (err) return setEroare(err)
-    dupa(status === 'inactiv' ? 'Contul a fost dezactivat. Corurile lui apar acum „Fără dirijor”.' : 'Contul a fost reactivat.')
+    if (err) return anunta({ titlu: 'Nu s-a putut modifica', text: err, ton: 'eroare' })
+    if ((status === 'inactiv') !== (d.status === 'inactiv')) dupa(status === 'inactiv' ? 'Contul a fost dezactivat. Corurile lui apar acum „Fără dirijor”.' : 'Contul a fost reactivat.')
   }
 
-  if (eroare && !d) return <div className="alert alert-err" role="alert">{eroare}</div>
-  if (!d) return <p className="muted">Se încarcă…</p>
+  if (!d)
+    return (
+      <Fisa eticheta="Fișa dirijorului" titlu={eroare ? 'Fișa nu s-a deschis' : 'Se încarcă…'} onInchide={inchide} latime={900}>
+        {eroare ? <div className="alert alert-err" role="alert">{eroare}</div> : <p className="muted">Se încarcă…</p>}
+      </Fisa>
+    )
 
   const nume = numeAfisat(d) || d.email
   return (
-    <>
-      <div className="pl-fir"><Link className="lk" to="/platforma/dirijori">Dirijori</Link> › {nume}</div>
-      <PageHeader titlu={nume} text={`Dirijor · cont creat la ${formatData(d.creat_la)}${d.gestionez ? '' : ' · doar citire (altă regiune)'}`}>
-        <div className="fs-actiuni">
+    <Fisa
+      eticheta="Fișa dirijorului"
+      titlu={nume}
+      sub={`Dirijor · cont creat la ${formatData(d.creat_la)}${d.gestionez ? '' : ' · doar citire (altă regiune)'}`}
+      onInchide={inchide}
+      latime={980}
+      dreapta={
+        <>
           <StatusDirijor activitate={d.activitate} />
           {d.gestionez && d.status === 'aprobat' && (
-            <button className="btn btn-outline danger" disabled={ocupat} onClick={() => schimbaStatus('inactiv')}>Dezactivează contul</button>
+            <button className="btn btn-small btn-outline danger" disabled={ocupat} onClick={() => schimbaStatus('inactiv')}>Dezactivează contul</button>
           )}
           {d.gestionez && d.status === 'inactiv' && (
-            <button className="btn btn-primary" disabled={ocupat} onClick={() => schimbaStatus('aprobat')}>Reactivează contul</button>
+            <button className="btn btn-small btn-primary" disabled={ocupat} onClick={() => schimbaStatus('aprobat')}>Reactivează contul</button>
           )}
-        </div>
-      </PageHeader>
-      {mesaj && <div className="alert alert-ok" role="status">{mesaj}</div>}
-      {eroare && <div className="alert alert-err" role="alert">{eroare}</div>}
+        </>
+      }
+    >
 
       <div className="plx-cols">
         <div className="fs-coloana">
@@ -155,7 +164,7 @@ export default function FisaDirijor() {
                   <tbody>
                     {coruri.map((c) => (
                       <tr key={c.id}>
-                        <td><Link className="lk" to={`/platforma/coruri/${c.id}`}>{c.denumire}</Link><div className="meta">{[c.judet, c.localitate].filter(Boolean).join(' · ')}</div></td>
+                        <td><Link className="lk" to={`/platforma/coruri/${c.id}`} state={{ dinLista: true }}>{c.denumire}</Link><div className="meta">{[c.judet, c.localitate].filter(Boolean).join(' · ')}</div></td>
                         <td>{c.principal ? 'Principal' : 'Secundar'}</td>
                         <td>{c.nr_coristi}</td>
                         <td><StatusLista r={c} /></td>
@@ -186,6 +195,6 @@ export default function FisaDirijor() {
           </section>
         </div>
       </div>
-    </>
+    </Fisa>
   )
 }

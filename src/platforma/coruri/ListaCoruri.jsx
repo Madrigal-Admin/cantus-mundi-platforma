@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, Outlet, useSearchParams } from 'react-router-dom'
 import { supabase } from '../../lib/supabase.js'
 import { useAuth } from '../../auth/AuthContext.jsx'
-import { ACTIVITATE, DE_REZOLVAT, inRegiune, incarcaListaCoruri, incarcaRegiuni, mesajEroare } from '../../lib/admin.js'
+import { ACTIVITATE, DE_REZOLVAT, incarcaListaCoruri, incarcaRegiuni, mesajEroare } from '../../lib/admin.js'
 import { STATUS_COR, formatData } from '../../lib/coruri.js'
 import { incarcaListe, norm } from '../../lib/liste.js'
 import { StatusCor } from './CoruriMele.jsx'
 import { PageHeader } from '../pages.jsx'
 import TabelLista from '../lista/TabelLista.jsx'
 import { BaraSegmente, Cifra } from '../lista/Grafice.jsx'
+import Filtre, { EticheteFiltre, aplicaFiltre, valoriInitiale } from '../lista/Filtre.jsx'
 
 const CULORI_TIP = ['#c92e0d', '#e8826c', '#5d7fb8', '#9a948f', '#d9b8ad']
 const optiuni = (lista) => (lista || []).map((v) => ({ valoare: v, eticheta: v }))
@@ -29,16 +30,13 @@ async function editeaza(id, date) {
 // Cererile de confirmare se rezolvă din fișa corului.
 export default function ListaCoruri() {
   const { esteAdmin } = useAuth()
-  const [params, setParams] = useSearchParams()
+  const [params] = useSearchParams()
   const [randuri, setRanduri] = useState(null)
   const [regiuni, setRegiuni] = useState([])
   const [liste, setListe] = useState({})
   const [eroare, setEroare] = useState('')
-  const [regiune, setRegiune] = useState(esteAdmin ? 'toate' : 'mele')
-  const [status, setStatus] = useState('toate')
-  const [tip, setTip] = useState('toate')
   const [cautare, setCautare] = useState('')
-  const doarDeRezolvat = params.get('vezi') === 'de_rezolvat'
+  const [filtre, setFiltre] = useState(null)
 
   const incarca = useCallback(async () => {
     const c = await incarcaListaCoruri()
@@ -51,26 +49,44 @@ export default function ListaCoruri() {
     )
   }, [incarca])
 
-  const dinRegiune = useMemo(() => (randuri || []).filter((r) => inRegiune(r, regiune)), [randuri, regiune])
-  const deRezolvat = useMemo(() => (randuri || []).filter((r) => r.de_rezolvat), [randuri])
+  const definitii = useMemo(() => {
+    const judete = [...new Set((randuri || []).map((r) => r.judet).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ro'))
+    return [
+      {
+        id: 'regiune', eticheta: 'Regiune', tip: 'bife',
+        optiuni: [...(esteAdmin ? [] : [{ valoare: 'mele', eticheta: 'Regiunile mele' }]), ...regiuni.map((x) => ({ valoare: x.id, eticheta: x.nume }))],
+        test: (r, x) => (x === 'mele' ? r.gestionez : r.regiune_id === x),
+      },
+      {
+        id: 'status', eticheta: 'Status', tip: 'bife',
+        optiuni: [...Object.entries(ACTIVITATE).map(([k, a]) => ({ valoare: k, eticheta: a.eticheta })), { valoare: 'in_confirmare', eticheta: 'În confirmare' }],
+        test: (r, x) => (x === 'in_confirmare' ? r.status !== 'confirmat' : r.status === 'confirmat' && r.activitate === x),
+      },
+      { id: 'tip', eticheta: 'Tip cor', tip: 'bife', optiuni: optiuni(liste.tip_formatie), test: (r, x) => r.tip_formatie === x },
+      { id: 'judet', eticheta: 'Județ', tip: 'alegere', gol: 'Toate județele', optiuni: judete.map((j) => ({ valoare: j, eticheta: j })), test: (r, v) => r.judet === v },
+      { id: 'repertoriu', eticheta: 'Repertoriu', tip: 'alegere', optiuni: optiuni(liste.repertoriu), test: (r, v) => (r.repertoriu || []).includes(v) },
+      { id: 'coristi', eticheta: 'Număr de coriști', tip: 'interval', numar: (r) => r.nr_coristi },
+      { id: 'media', eticheta: 'Media de vârstă', tip: 'interval', numar: (r) => (r.media_varsta === null ? null : Number(r.media_varsta)) },
+      { id: 'de_rezolvat', eticheta: 'De rezolvat', tip: 'comutator', text: 'Cer acțiunea mea', test: (r) => Boolean(r.de_rezolvat) },
+      { id: 'fara_dirijor', eticheta: 'Fără dirijor', tip: 'comutator', text: 'Fără dirijor activ', test: (r) => !r.dirijor_activ },
+    ]
+  }, [randuri, regiuni, liste, esteAdmin])
 
+  // Filtrele de la început: reprezentantul pornește cu regiunile lui; „?vezi=de_rezolvat” (de pe Acasă) arată doar ce cere acțiune.
+  const valori = filtre || valoriInitiale(definitii, { regiune: esteAdmin ? [] : ['mele'], de_rezolvat: params.get('vezi') === 'de_rezolvat' })
+  const filtrate = useMemo(() => aplicaFiltre(randuri || [], definitii, valori), [randuri, definitii, valori])
+  const deRezolvat = useMemo(() => (randuri || []).filter((r) => r.de_rezolvat), [randuri])
   const vizibile = useMemo(() => {
     const q = norm(cautare.trim())
-    return dinRegiune.filter(
-      (r) =>
-        (!doarDeRezolvat || r.de_rezolvat) &&
-        (status === 'toate' || (status === 'in_confirmare' ? r.status !== 'confirmat' : r.status === 'confirmat' && r.activitate === status)) &&
-        (tip === 'toate' || r.tip_formatie === tip) &&
-        (!q || norm(`${r.denumire} ${r.dirijor || ''} ${r.localitate || ''} ${r.judet || ''} ${r.institutie || ''}`).includes(q)),
-    )
-  }, [dinRegiune, doarDeRezolvat, status, tip, cautare])
+    return q ? filtrate.filter((r) => norm(`${r.denumire} ${r.dirijor || ''} ${r.localitate || ''} ${r.judet || ''} ${r.institutie || ''}`).includes(q)) : filtrate
+  }, [filtrate, cautare])
 
-  const confirmate = dinRegiune.filter((r) => r.status === 'confirmat')
+  const confirmate = filtrate.filter((r) => r.status === 'confirmat')
   const tipuri = useMemo(() => {
     const m = new Map()
-    for (const r of dinRegiune) m.set(r.tip_formatie || 'Nespecificat', (m.get(r.tip_formatie || 'Nespecificat') || 0) + 1)
+    for (const r of filtrate) m.set(r.tip_formatie || 'Nespecificat', (m.get(r.tip_formatie || 'Nespecificat') || 0) + 1)
     return [...m.entries()].sort((a, b) => b[1] - a[1]).map(([eticheta, n], i) => ({ eticheta, n, culoare: CULORI_TIP[i % CULORI_TIP.length] }))
-  }, [dinRegiune])
+  }, [filtrate])
 
   const editabil = (r) => r.gestionez && r.status === 'confirmat'
   const coloane = [
@@ -79,7 +95,7 @@ export default function ListaCoruri() {
       valoare: (r) => r.denumire,
       afis: (r) => (
         <span>
-          <Link className="lk" to={`/platforma/coruri/${r.id}`}>{r.denumire}</Link>
+          <Link className="lk" to={`/platforma/coruri/${r.id}`} state={{ dinLista: true }}>{r.denumire}</Link>
           {r.de_rezolvat && r.de_rezolvat !== 'fara_dirijor' && <span className={`st ${DE_REZOLVAT[r.de_rezolvat].clasa} tl-semn`}>{DE_REZOLVAT[r.de_rezolvat].eticheta}{r.de_rezolvat === 'coristi' ? ` (${r.coristi_noi})` : ''}</span>}
         </span>
       ),
@@ -89,7 +105,7 @@ export default function ListaCoruri() {
       id: 'dirijor', eticheta: 'Dirijor', implicit: true,
       valoare: (r) => (r.dirijor_activ ? r.dirijor : null),
       afis: (r) =>
-        r.dirijor_activ ? <Link className="lk" to={`/platforma/dirijori/${r.dirijor_id}`}>{r.dirijor}</Link> : <span className="st st-portocaliu">Fără dirijor</span>,
+        r.dirijor_activ ? <Link className="lk" to={`/platforma/dirijori/${r.dirijor_id}`} state={{ dinLista: true }}>{r.dirijor}</Link> : <span className="st st-portocaliu">Fără dirijor</span>,
     },
     { id: 'nr_coristi', eticheta: 'Coriști', implicit: true, numeric: true, valoare: (r) => r.nr_coristi },
     { id: 'regiune', eticheta: 'Regiune', implicit: true, valoare: (r) => r.regiune },
@@ -124,7 +140,8 @@ export default function ListaCoruri() {
   ]
 
   const numar = (k) => deRezolvat.filter((r) => r.de_rezolvat === k).length
-  const comutaDeRezolvat = () => setParams(doarDeRezolvat ? {} : { vezi: 'de_rezolvat' }, { replace: true })
+  const doarDeRezolvat = valori.de_rezolvat
+  const comutaDeRezolvat = () => setFiltre({ ...valori, de_rezolvat: !doarDeRezolvat })
 
   return (
     <>
@@ -148,7 +165,7 @@ export default function ListaCoruri() {
           )}
 
           <section className="gr-rand" aria-label="Pe scurt">
-            <Cifra eticheta="Total coruri" n={dinRegiune.length} sub={`${confirmate.length} confirmate · ${dinRegiune.length - confirmate.length} în confirmare`} />
+            <Cifra eticheta="Total coruri" n={filtrate.length} sub={`${confirmate.length} confirmate · ${filtrate.length - confirmate.length} în confirmare`} />
             <BaraSegmente
               titlu="Corurile confirmate, după status"
               segmente={Object.entries(ACTIVITATE).map(([k, a]) => ({ eticheta: a.eticheta, culoare: a.culoare, n: confirmate.filter((r) => r.activitate === k).length }))}
@@ -157,40 +174,10 @@ export default function ListaCoruri() {
           </section>
 
           <div className="bara-filtre">
-            <label>
-              <span className="sr-only">Regiunea</span>
-              <select value={regiune} onChange={(e) => setRegiune(e.target.value)}>
-                {!esteAdmin && <option value="mele">Regiunile mele</option>}
-                <option value="toate">Toate regiunile</option>
-                {regiuni.map((r) => (
-                  <option key={r.id} value={r.id}>{r.nume}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              <span className="sr-only">Status</span>
-              <select value={status} onChange={(e) => setStatus(e.target.value)}>
-                <option value="toate">Toate statusurile</option>
-                {Object.entries(ACTIVITATE).map(([k, a]) => (
-                  <option key={k} value={k}>{a.eticheta}</option>
-                ))}
-                <option value="in_confirmare">În confirmare</option>
-              </select>
-            </label>
-            <label>
-              <span className="sr-only">Tip cor</span>
-              <select value={tip} onChange={(e) => setTip(e.target.value)}>
-                <option value="toate">Toate tipurile</option>
-                {(liste.tip_formatie || []).map((t) => (
-                  <option key={t} value={t}>{t}</option>
-                ))}
-              </select>
-            </label>
             <input type="search" value={cautare} onChange={(e) => setCautare(e.target.value)} placeholder="Caută cor, dirijor, localitate" aria-label="Caută" />
-            {deRezolvat.length > 0 && (
-              <button type="button" className={`chip ${doarDeRezolvat ? 'on' : ''}`} onClick={comutaDeRezolvat}>De rezolvat ({deRezolvat.length})</button>
-            )}
+            <Filtre definitii={definitii} valori={valori} setValori={setFiltre} rezultate={filtrate.length} substantiv={['cor', 'coruri']} />
           </div>
+          <EticheteFiltre definitii={definitii} valori={valori} setValori={setFiltre} />
 
           <TabelLista
             cheie="coruri"
@@ -207,6 +194,8 @@ export default function ListaCoruri() {
           </p>
         </>
       )}
+      {/* Fișa corului se deschide peste listă (ruta /platforma/coruri/:id). */}
+      <Outlet context={{ reincarcaLista: () => incarca().catch(() => {}) }} />
     </>
   )
 }

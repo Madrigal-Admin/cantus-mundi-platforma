@@ -39,10 +39,12 @@ Culorile platformei sunt fixe în `platforma.css`; nu se schimbă din editorul s
 2. O secțiune neconstruită apare în meniu cu iconița de ceas (`soon: true`); una blocată până la confirmarea corului cu lacăt (`dupaConfirmare: true`). Fără etichete lungi lângă ele.
 3. Starea unei cereri se arată doar prin eticheta de stare (`StatusCor`), nu prin culori inventate pe loc.
 4. Roșul de brand nu se folosește pentru text. Orice text pe roșu (card, buton, insignă) folosește `--accent` sau mai închis.
-5. Fiecare ecran nou se verifică și pe lățime de telefon (sub 900 px): meniul se închide, tabelele derulează în orizontală, câmpurile au 16 px.
+5. Nu se folosesc piesele browserului: fără `<select>` (se folosește `Alege` / `Select` din `Campuri.jsx`), fără `window.confirm` / `window.alert` (se folosește `useDialog()`: `confirma`, `anunta`). Mesajele după o acțiune (succes sau eroare) apar ca fereastră centrată; erorile de încărcare a unei pagini rămân în pagină.
+6. Fișele (cor, dirijor) se deschid peste listă, cu `Fisa` din `Dialog.jsx` (✕, Esc, click în afară), pe adresă proprie, ca să meargă din notificări.
+7. Fiecare ecran nou se verifică și pe lățime de telefon (sub 900 px): meniul se închide, tabelele derulează în orizontală, câmpurile au 16 px.
 
 ## Piese gata de folosit
-`.card`, `.btn` (`btn-primary`, `btn-outline`, `btn-tint`, `btn-small`), `.st` (stări: `st-gri`, `st-galben`, `st-portocaliu`, `st-verde`, `st-albastru`), `.tabs` (segmente), `.bara-filtre`, `.table` în `.table-wrap`, `.pl-cards` cu `Tile` (cadran cu iconiță), `.alert` (`alert-err`, `alert-ok`, `alert-info`), `.camp` (câmp de formular), `.dl` (listă etichetă-valoare), `.cronologie`, `.plx-hero` (cardul roșu de sus, folosit la Acasă dirijor). Pentru liste de Admini: `TabelLista` (sortare, coloane, export, editare cu creionul ✎ care apare la trecerea peste rând) și `Grafice` (`Cifra`, `BaraSegmente`, `Clasament`, în rândul `.gr-rand`). Culorile statusului de activitate sunt în `ACTIVITATE` (`src/lib/admin.js`), nu se aleg pe loc.
+`.card`, `.btn` (`btn-primary`, `btn-outline`, `btn-tint`, `btn-small`), `.st` (stări: `st-gri`, `st-galben`, `st-portocaliu`, `st-verde`, `st-albastru`), `.tabs` (segmente), `.bara-filtre`, `.table` în `.table-wrap`, `.pl-cards` cu `Tile` (cadran cu iconiță), `.alert` (`alert-err`, `alert-ok`, `alert-info`), `.camp` (câmp de formular), `.dl` (listă etichetă-valoare), `.cronologie`, `.plx-hero` (cardul roșu de sus, folosit la Acasă dirijor). Pentru liste de Admini: `TabelLista` (sortare prin click pe titlul coloanei, coloane, export, editare cu creionul ✎ care apare la trecerea peste rând), `Filtre` + `EticheteFiltre` (butonul „Filtre” cu panou și etichetele filtrelor active) și `Grafice` (`Cifra`, `BaraSegmente`, `Clasament`, în rândul `.gr-rand`). Culorile statusului de activitate sunt în `ACTIVITATE` (`src/lib/admin.js`), nu se aleg pe loc.
 
 ## Porumbelul din meniul lateral
 

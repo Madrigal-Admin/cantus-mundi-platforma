@@ -2,8 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { colator } from '../../lib/liste.js'
 import { usePreferinta } from '../../lib/admin.js'
 import { descarcaExcel } from '../../lib/excel.js'
+import Alege from '../../components/Alege.jsx'
+import { useDialog } from '../../components/Dialog.jsx'
 
-// Tabelul comun al listelor de Admini (coruri, dirijori): sortare, coloane la alegere,
+// Tabelul comun al listelor de Admini (coruri, dirijori): sortare (click pe titlul coloanei), coloane la alegere,
 // export în Excel și editare direct în tabel.
 //
 // O coloană: {
@@ -26,17 +28,17 @@ const textExport = (v) => (Array.isArray(v) ? v.join(', ') : v)
 
 function Editor({ col, rand, onGata }) {
   const [valori, setValori] = useState(() => col.edit.initial(rand))
-  const [eroare, setEroare] = useState('')
   const [ocupat, setOcupat] = useState(false)
+  const { anunta } = useDialog()
   const primul = useRef(null)
-  useEffect(() => primul.current?.focus(), [])
+  useEffect(() => (primul.current || document.querySelector('.tl-editor .alege'))?.focus(), [])
 
   async function salveaza(e) {
     e?.preventDefault()
     setOcupat(true)
     const err = await col.edit.salveaza(rand, valori)
     setOcupat(false)
-    if (err) setEroare(err)
+    if (err) anunta({ titlu: 'Nu s-a putut salva', text: err, ton: 'eroare' })
     else onGata(true)
   }
 
@@ -44,17 +46,7 @@ function Editor({ col, rand, onGata }) {
     <form className="tl-editor" onSubmit={salveaza} onKeyDown={(e) => e.key === 'Escape' && onGata(false)}>
       {col.edit.campuri.map((c, i) =>
         c.optiuni ? (
-          <select
-            key={c.cheie}
-            ref={i === 0 ? primul : null}
-            aria-label={c.eticheta}
-            value={valori[c.cheie] ?? ''}
-            onChange={(e) => setValori({ ...valori, [c.cheie]: e.target.value })}
-          >
-            {c.optiuni.map((o) => (
-              <option key={o.valoare} value={o.valoare}>{o.eticheta}</option>
-            ))}
-          </select>
+          <Alege key={c.cheie} ariaLabel={c.eticheta} value={valori[c.cheie] ?? ''} onChange={(v) => setValori({ ...valori, [c.cheie]: v })} optiuni={c.optiuni} />
         ) : (
           <input
             key={c.cheie}
@@ -68,7 +60,6 @@ function Editor({ col, rand, onGata }) {
       )}
       <button type="submit" className="btn btn-small btn-primary" disabled={ocupat} title="Salvează (Enter)">✓</button>
       <button type="button" className="btn btn-small btn-outline" disabled={ocupat} onClick={() => onGata(false)} title="Renunță (Esc)">✕</button>
-      {eroare && <div className="tl-eroare" role="alert">{eroare}</div>}
     </form>
   )
 }
@@ -117,17 +108,6 @@ export default function TabelLista({ coloane, randuri, cheie, numeExport, sortIn
       <div className="tl-unelte">
         <span className="meta">{randuri.length === 1 ? '1 rezultat' : `${randuri.length} rezultate`}</span>
         <span className="tl-spatiu" />
-        <label className="tl-sort">
-          <span>Sortează după</span>
-          <select value={sort.id} onChange={(e) => setSort({ id: e.target.value, dir: 1 })}>
-            {coloane.map((c) => (
-              <option key={c.id} value={c.id}>{c.eticheta}</option>
-            ))}
-          </select>
-          <button type="button" className="btn btn-small btn-outline" onClick={() => setSort({ ...sort, dir: -sort.dir })} title="Schimbă ordinea">
-            {sort.dir === 1 ? '↑ crescător' : '↓ descrescător'}
-          </button>
-        </label>
         <div className="tl-coloane" ref={refMeniu}>
           <button type="button" className="btn btn-small btn-outline" aria-expanded={meniu} onClick={() => setMeniu(!meniu)}>Coloane ▾</button>
           {meniu && (

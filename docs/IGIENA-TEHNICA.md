@@ -37,10 +37,10 @@ Regulile de mai jos se aplică la FIECARE modificare sau funcție nouă. Verific
 - `src/platforma/` – cadrul și paginile panoului (meniu pe roluri în `menu.js`, iconițe în `Icon.jsx`). Stilul: `src/platforma.css`, regulile în `docs/TEMA-VIZUALA.md`.
 - `src/auth/` – autentificare și protecția paginilor.
 - `src/lib/` – acces la baza de date și funcții comune.
-- `src/components/` – componente comune (antet, subsol, `Combobox`, `BaraSus`, `Campuri` pentru câmpuri de formular, `CampuriLoc` pentru localitate și instituție).
+- `src/components/` – componente comune (antet, subsol, `Combobox`, `Alege` (listă derulantă), `Dialog` (confirmări, mesaje, fișe), `BaraSus`, `Campuri` pentru câmpuri de formular, `CampuriLoc` pentru localitate și instituție).
 - `src/platforma/coruri/` – paginile corurilor: pentru dirijor (listă, formular, pagina corului) și pentru Admini (`ListaCoruri`, `FisaCor`, cu decizia asupra cererii). Aceeași adresă `/platforma/coruri/:id` arată fișa pentru Admini și pagina corului pentru dirijor (`CorulDupaRol`).
 - `src/platforma/dirijori/` – lista și fișa dirijorilor, pentru Admini.
-- `src/platforma/lista/` – piesele comune ale listelor de Admini: `TabelLista` (sortare, coloane, export, editare în tabel) și `Grafice` (cifre, bare).
+- `src/platforma/lista/` – piesele comune ale listelor de Admini: `TabelLista` (sortare, coloane, export, editare în tabel) și `Grafice` (cifre, bare), `Filtre` (panoul de filtre și etichetele).
 - `supabase/migrations/` – schema bazei de date.
 - `supabase/scripts/` – scripturi folosite manual (pregătirea listelor CSV, ștergerea conturilor de test); nu sunt migrări.
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../../lib/supabase.js'
 import { useAuth } from '../../auth/AuthContext.jsx'
 import {
@@ -9,6 +9,7 @@ import {
 import { StatusCor } from './CoruriMele.jsx'
 import TabelCoristi, { coristGol, randGol } from './TabelCoristi.jsx'
 import { PageHeader } from '../pages.jsx'
+import { useDialog, useMesajDinNavigare } from '../../components/Dialog.jsx'
 
 function Rand({ eticheta, children }) {
   return (
@@ -24,7 +25,7 @@ const numeComplet = (p) => [p.prenume, p.nume].filter(Boolean).join(' ') || p.em
 // Coriști noi (sau corecturi la cei încă propuși) pentru un cor confirmat. Merg la reprezentant pentru confirmare.
 function EditorCoristi({ cor, initial, onGata, onRenunta }) {
   const [randuri, setRanduri] = useState(initial)
-  const [eroare, setEroare] = useState('')
+  const { anunta } = useDialog()
   const [ocupat, setOcupat] = useState(false)
   const ref = useRef(null)
   // Acoladele contează: în Chrome nou, scrollIntoView întoarce o promisiune, iar React ar lua-o drept funcție de curățare.
@@ -33,13 +34,12 @@ function EditorCoristi({ cor, initial, onGata, onRenunta }) {
   }, [])
 
   async function trimite() {
-    setEroare('')
     const pline = randuri.filter((c) => !randGol(c))
-    if (!pline.length) return setEroare('Completează cel puțin un corist.')
+    if (!pline.length) return anunta({ titlu: 'Atenție', text: 'Completează cel puțin un corist.', ton: 'eroare' })
     setOcupat(true)
     const { error } = await supabase.rpc('propune_coristi', { p_cor: cor.id, p_coristi: pline.map(coristPentruSalvare) })
     setOcupat(false)
-    if (error) return setEroare(error.message)
+    if (error) return anunta({ titlu: 'Atenție', text: error.message, ton: 'eroare' })
     onGata(
       pline.length === 1
         ? 'Coristul a fost trimis reprezentantului zonal pentru confirmare.'
@@ -52,7 +52,6 @@ function EditorCoristi({ cor, initial, onGata, onRenunta }) {
       <h2 id="coristi-noi">Coriști noi</h2>
       <p className="muted">Corul rămâne confirmat. Coriștii noi apar ca „așteaptă confirmarea” până îi confirmă reprezentantul zonal.</p>
       <TabelCoristi coristi={randuri} onChange={setRanduri} />
-      {eroare && <div className="alert alert-err" role="alert">{eroare}</div>}
       <div className="butoane">
         <button className="btn btn-primary" disabled={ocupat} onClick={trimite}>Trimite la confirmare</button>
         <button className="btn btn-outline" disabled={ocupat} onClick={onRenunta}>Renunță</button>
@@ -64,16 +63,15 @@ function EditorCoristi({ cor, initial, onGata, onRenunta }) {
 // Confirmarea scoaterii unui corist confirmat: se aplică imediat, reprezentantul primește o notificare.
 function ScoateCorist({ corist, onGata, onRenunta }) {
   const [motiv, setMotiv] = useState('')
-  const [eroare, setEroare] = useState('')
+  const { anunta } = useDialog()
   const [ocupat, setOcupat] = useState(false)
   const nume = [corist.nume, corist.prenume].filter(Boolean).join(' ')
 
   async function scoate() {
-    setEroare('')
     setOcupat(true)
     const { error } = await supabase.rpc('scoate_corist', { p_corist: corist.id, p_motiv: motiv.trim() || null })
     setOcupat(false)
-    if (error) return setEroare(error.message)
+    if (error) return anunta({ titlu: 'Atenție', text: error.message, ton: 'eroare' })
     onGata(`${nume} a fost scos din cor. Reprezentantul zonal a primit o notificare.`)
   }
 
@@ -85,7 +83,6 @@ function ScoateCorist({ corist, onGata, onRenunta }) {
         <label htmlFor="motiv-scoatere">Motiv <span className="opt">· opțional</span></label>
         <input id="motiv-scoatere" value={motiv} onChange={(e) => setMotiv(e.target.value)} maxLength={500} placeholder="Ex.: s-a mutat în alt oraș" />
       </div>
-      {eroare && <div className="alert alert-err" role="alert">{eroare}</div>}
       <div className="butoane">
         <button className="btn btn-primary" disabled={ocupat} onClick={scoate}>Scoate din cor</button>
         <button className="btn btn-outline" disabled={ocupat} onClick={onRenunta}>Renunță</button>
@@ -97,19 +94,18 @@ function ScoateCorist({ corist, onGata, onRenunta }) {
 // Dirijorii corului: principalul adaugă sau scoate secundari; un secundar poate renunța.
 function Dirijori({ cor, dirijori, eu, onSchimbare, onPlecat }) {
   const [email, setEmail] = useState('')
-  const [eroare, setEroare] = useState('')
+  const { confirma, anunta } = useDialog()
   const [ocupat, setOcupat] = useState(false)
   const suntPrincipal = dirijori.some((d) => d.principal && d.profil_id === eu)
   const secundari = dirijori.filter((d) => !d.principal).length
 
   async function adauga(e) {
     e.preventDefault()
-    setEroare('')
-    if (!email.trim()) return setEroare('Scrie e-mailul dirijorului.')
+    if (!email.trim()) return anunta({ titlu: 'Atenție', text: 'Scrie e-mailul dirijorului.', ton: 'eroare' })
     setOcupat(true)
     const { error } = await supabase.rpc('adauga_dirijor_secundar', { p_cor: cor.id, p_email: email.trim() })
     setOcupat(false)
-    if (error) return setEroare(error.message)
+    if (error) return anunta({ titlu: 'Atenție', text: error.message, ton: 'eroare' })
     setEmail('')
     onSchimbare('Dirijorul secundar a fost adăugat și a primit o notificare.')
   }
@@ -119,12 +115,11 @@ function Dirijori({ cor, dirijori, eu, onSchimbare, onPlecat }) {
     const intrebare = euPlec
       ? `Renunți la rolul de dirijor secundar la „${cor.denumire}”? Nu vei mai vedea corul și coriștii lui.`
       : `Scoți pe ${numeComplet(d)} din dirijorii corului? Nu va mai vedea corul și coriștii lui.`
-    if (!window.confirm(intrebare)) return
-    setEroare('')
+    if (!(await confirma({ titlu: euPlec ? 'Renunți la rolul de dirijor secundar?' : 'Scoți dirijorul secundar?', text: intrebare, buton: euPlec ? 'Renunț' : 'Scoate', pericol: true }))) return
     setOcupat(true)
     const { error } = await supabase.rpc('scoate_dirijor_secundar', { p_cor: cor.id, p_profil: d.profil_id })
     setOcupat(false)
-    if (error) return setEroare(error.message)
+    if (error) return anunta({ titlu: 'Atenție', text: error.message, ton: 'eroare' })
     if (euPlec) onPlecat()
     else onSchimbare(`${numeComplet(d)} nu mai este dirijor al corului.`)
   }
@@ -164,7 +159,6 @@ function Dirijori({ cor, dirijori, eu, onSchimbare, onPlecat }) {
           Un dirijor secundar vede corul și coriștii și poate propune sau scoate coriști.
         </p>
       )}
-      {eroare && <div className="alert alert-err" role="alert">{eroare}</div>}
     </section>
   )
 }
@@ -173,12 +167,12 @@ function Dirijori({ cor, dirijori, eu, onSchimbare, onPlecat }) {
 export default function PaginaCor() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { state } = useLocation()
+  useMesajDinNavigare()
   const { profil } = useAuth()
   const [cor, setCor] = useState(null)
   const [dirijori, setDirijori] = useState([])
   const [eroare, setEroare] = useState('')
-  const [mesaj, setMesaj] = useState(state?.mesaj || '')
+  const { confirma, anunta } = useDialog()
   const [ocupat, setOcupat] = useState(false)
   const [editor, setEditor] = useState(null) // rândurile din editorul de coriști noi, sau null
   const [deScos, setDeScos] = useState(null)
@@ -203,38 +197,33 @@ export default function PaginaCor() {
   const gata = (m) => {
     setEditor(null)
     setDeScos(null)
-    setEroare('')
-    setMesaj(m)
+    anunta({ titlu: 'Gata', text: m })
     incarca()
   }
 
   async function actiune(rpc, confirmare, dupa) {
-    if (!window.confirm(confirmare)) return
-    setEroare('')
-    setMesaj('')
+    if (!(await confirma(confirmare))) return
     setOcupat(true)
     const { error } = await supabase.rpc(rpc, { p_id: cor.id })
     setOcupat(false)
-    if (error) return setEroare(error.message)
+    if (error) return anunta({ titlu: 'Atenție', text: error.message, ton: 'eroare' })
     dupa()
   }
 
   async function retrageCorist(k) {
-    if (!window.confirm(`Retragi propunerea pentru ${[k.nume, k.prenume].filter(Boolean).join(' ')}? Coristul nu a fost încă confirmat și se șterge.`)) return
-    setEroare('')
-    setMesaj('')
+    if (!(await confirma({ titlu: 'Retragi propunerea?', text: `Coristul ${[k.nume, k.prenume].filter(Boolean).join(' ')} nu a fost încă confirmat și se șterge.`, buton: 'Retrage', pericol: true }))) return
     const { error } = await supabase.rpc('retrage_corist', { p_corist: k.id })
-    if (error) return setEroare(error.message)
+    if (error) return anunta({ titlu: 'Atenție', text: error.message, ton: 'eroare' })
     gata('Propunerea a fost retrasă.')
   }
 
   const retrage = () =>
-    actiune('retrage_cor', 'Retragi cererea? Corul revine în ciornă, îl poți corecta și trimite din nou.', () => {
-      setMesaj('Cererea a fost retrasă. Corul este din nou ciornă.')
+    actiune('retrage_cor', { titlu: 'Retragi cererea?', text: 'Corul revine în ciornă; îl poți corecta și trimite din nou.', buton: 'Retrage cererea' }, () => {
+      anunta({ titlu: 'Gata', text: 'Cererea a fost retrasă. Corul este din nou ciornă.' })
       incarca()
     })
   const sterge = () =>
-    actiune('sterge_cor', `Ștergi ciorna „${cor.denumire}” cu toți coriștii ei? Nu se poate anula.`, () => navigate('/platforma/coruri', { replace: true }))
+    actiune('sterge_cor', { titlu: 'Ștergi ciorna?', text: `Ciorna „${cor.denumire}” se șterge cu toți coriștii ei. Nu se poate anula.`, buton: 'Șterge', pericol: true }, () => navigate('/platforma/coruri', { replace: true }))
 
   const st = STATUS_COR[cor.status]
   const localitate = cor.localitati?.nume || cor.localitate_text
@@ -243,7 +232,6 @@ export default function PaginaCor() {
   const confirmati = cor.coristi.filter((k) => k.stare === 'confirmat').length
   const deschideEditor = (randuri) => {
     setDeScos(null)
-    setMesaj('')
     setEditor(randuri)
   }
   const randDin = (k) => ({
@@ -263,8 +251,6 @@ export default function PaginaCor() {
         </div>
       </PageHeader>
 
-      {mesaj && <div className="alert alert-ok" role="status">{mesaj}</div>}
-      {eroare && <div className="alert alert-err" role="alert">{eroare}</div>}
 
       <section className={`card plx-stare ${st.clasa}`}>
         <StatusCor status={cor.status} />
@@ -306,7 +292,7 @@ export default function PaginaCor() {
                           </td>
                           <td className="plx-act">
                             {k.stare === 'confirmat' && confirmati > 1 && (
-                              <button className="btn btn-outline btn-small" onClick={() => { setEditor(null); setMesaj(''); setDeScos(k) }}>Scoate</button>
+                              <button className="btn btn-outline btn-small" onClick={() => { setEditor(null); setDeScos(k) }}>Scoate</button>
                             )}
                             {k.stare === 'propus' && (
                               <>

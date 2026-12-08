@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import Alege from './Alege.jsx'
 
 // Câmp de formular cu etichetă, marcaj obligatoriu/opțional și explicație sub el.
 // children primește id-ul pentru eticheta <label for>.
@@ -16,15 +17,9 @@ export function Camp({ label, hint, obligatoriu, optional, children }) {
   )
 }
 
+// Listă de alegere în tema site-ului (vezi Alege.jsx). optiuni: [{ value, label }].
 export function Select({ id, value, onChange, optiuni, gol = 'Alege…', disabled }) {
-  return (
-    <select id={id} value={value} onChange={(e) => onChange(e.target.value)} disabled={disabled}>
-      <option value="">{gol}</option>
-      {optiuni.map((o) => (
-        <option key={o.value} value={o.value}>{o.label}</option>
-      ))}
-    </select>
-  )
+  return <Alege id={id} value={value} onChange={onChange} optiuni={optiuni.map((o) => ({ valoare: o.value, eticheta: o.label }))} gol={gol} disabled={disabled} />
 }
 
 // Bife multiple (ex. categorii de vârstă, repertoriu).
