@@ -641,3 +641,19 @@
   .plx .db-card.h-mare { min-height: 0; }
   .plx .db-card.h-mic, .plx .db-card.h-mediu { min-height: 0; }
 }
+
+/* Evenimente (din HUB) */
+.plx .ev-data { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.plx .ev-taiat { text-decoration: line-through; color: var(--muted) !important; }
+.plx .ev-detalii { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 24px; margin: 4px 0 16px; }
+.plx .ev-detalii dt { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+.plx .ev-detalii dd { margin: 0; }
+.plx .db-ev { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.plx .db-ev li a { display: grid; grid-template-columns: 54px 1fr auto; gap: 12px; align-items: center; padding: 9px 6px; border-radius: 10px; color: inherit; text-decoration: none; }
+.plx .db-ev li a:hover { background: var(--sand); }
+.plx .db-ev-zi { display: grid; justify-items: center; line-height: 1.1; padding: 6px 0; border-radius: 10px; background: var(--tint); color: var(--deep); }
+.plx .db-ev-zi b { font-size: 18px; font-weight: 600; }
+.plx .db-ev-zi span { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+.plx .db-ev-txt { min-width: 0; }
+.plx .db-ev-txt strong { display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plx .db-ev-txt span { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }

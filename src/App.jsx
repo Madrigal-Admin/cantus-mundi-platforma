@@ -17,6 +17,8 @@ import { Coruri, CorulDupaRol, DoarDirijor } from './platforma/coruri/index.jsx'
 import FormularCor from './platforma/coruri/FormularCor.jsx'
 import ListaDirijori from './platforma/dirijori/ListaDirijori.jsx'
 import FisaDirijor from './platforma/dirijori/FisaDirijor.jsx'
+import ListaEvenimente from './platforma/evenimente/ListaEvenimente.jsx'
+import FisaEveniment from './platforma/evenimente/FisaEveniment.jsx'
 import Dashboard from './platforma/dashboard/Dashboard.jsx'
 import { Conturi } from './platforma/Conturi.jsx'
 import { Regiuni } from './platforma/Regiuni.jsx'
@@ -87,6 +89,9 @@ export default function App() {
             <Route path="dashboard" element={<DoarStaff><Dashboard /></DoarStaff>} />
             <Route path="dirijori" element={<DoarStaff><ListaDirijori /></DoarStaff>}>
               <Route path=":id" element={<FisaDirijor />} />
+            </Route>
+            <Route path="evenimente" element={<DoarStaff altfel={<InCurand />}><ListaEvenimente /></DoarStaff>}>
+              <Route path=":id" element={<FisaEveniment />} />
             </Route>
             <Route path="coruri/nou" element={<DoarDirijor><FormularCor key="nou" /></DoarDirijor>} />
             <Route path="coruri/:id/editeaza" element={<DoarDirijor><FormularCor /></DoarDirijor>} />

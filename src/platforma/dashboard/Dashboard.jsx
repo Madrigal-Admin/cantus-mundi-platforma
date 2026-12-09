@@ -8,6 +8,7 @@ import { PageHeader } from '../pages.jsx'
 import Alege from '../../components/Alege.jsx'
 import Filtre, { ComutatorZona, EticheteFiltre, aplicaFiltre, valoriInitiale } from '../lista/Filtre.jsx'
 import { Bare, Card, Cerc, Coloane, Harta, Linii, ROSU } from './Grafice.jsx'
+import { azi, dataScurta, incarcaEvenimente, ore } from '../../lib/evenimente.js'
 
 const CULORI_TIP = [ROSU, '#e8826c', '#5d7fb8', '#9a948f', '#d9b8ad', '#c9a227']
 const MARIMI = [
@@ -43,8 +44,9 @@ export default function Dashboard() {
   const [an, setAn] = useState(String(new Date().getFullYear()))
 
   useEffect(() => {
-    Promise.all([incarcaListaCoruri(), incarcaListaDirijori(), incarcaVarste(), incarcaJudete(), incarcaRegiuni(), incarcaListe()])
-      .then(([coruri, dirijori, varste, judete, regiuni, liste]) => setDate({ coruri, dirijori, varste, judete, regiuni, liste }))
+    // Evenimentele vin din HUB; dacă nu se pot încărca, restul dashboardului merge oricum.
+    Promise.all([incarcaListaCoruri(), incarcaListaDirijori(), incarcaVarste(), incarcaJudete(), incarcaRegiuni(), incarcaListe(), incarcaEvenimente().catch(() => [])])
+      .then(([coruri, dirijori, varste, judete, regiuni, liste, evenimente]) => setDate({ coruri, dirijori, varste, judete, regiuni, liste, evenimente }))
       .catch(() => setEroare('Datele nu s-au putut încărca. Reîncarcă pagina.'))
   }, [])
 
@@ -77,6 +79,16 @@ export default function Dashboard() {
     setZona(z)
     setFiltre(null)
   }
+
+  // Evenimentele urmează zona și filtrele de loc (regiune, județ). Cele fără județ (naționale, online) apar mereu.
+  const ev = useMemo(() => {
+    if (!date) return { viitoare: [], luna: 0, anulate: 0 }
+    const loc = definitii.filter((d) => d.id === 'regiune' || d.id === 'judet')
+    const toate = date.evenimente.filter((e) => e.data && e.data >= azi() && (zona === 'tara' || !e.regiune_id || regiuniMeleIds.includes(e.regiune_id)))
+    const inLoc = [...aplicaFiltre(toate.filter((e) => e.regiune_id), loc, valori), ...toate.filter((e) => !e.regiune_id)].sort((a, b) => a.data.localeCompare(b.data))
+    const viitoare = inLoc.filter((e) => !e.anulat)
+    return { viitoare, luna: viitoare.filter((e) => e.data.startsWith(azi().slice(0, 7))).length, anulate: inLoc.length - viitoare.length }
+  }, [date, definitii, valori, zona, regiuniMeleIds])
 
   // Corurile din zonă și după filtre; majoritatea graficelor folosesc doar corurile confirmate.
   const calcul = useMemo(() => {
@@ -287,11 +299,36 @@ export default function Dashboard() {
           <Bare randuri={c.repertoriu} culoare="#5d7fb8" />
         </Card>
 
-        <Card className="s8 h-mediu" titlu="Evenimente și participări" sub="Calendarul, înscrierile, prezența și adeverințele" dreapta={<span className="st st-galben">vine cu calendarul</span>}>
-          <div className="db-gol">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" /></svg>
-            <p>Aici apar evenimentele lunii (calendar cu stări), înscrierile deschise și închise, prezența de confirmat și adeverințele emise, după ce legăm calendarul din HUB.</p>
-          </div>
+        <Card
+          className="s8 h-mediu"
+          titlu="Evenimente următoare"
+          sub={`${ev.viitoare.length} programate · ${ev.luna} în luna aceasta${ev.anulate ? ` · ${ev.anulate} anulate în HUB` : ''}`}
+          dreapta={<Link className="btn btn-small btn-outline" to="/platforma/evenimente">Calendar</Link>}
+        >
+          {ev.viitoare.length === 0 ? (
+            <div className="db-gol">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" /></svg>
+              <p>Niciun eveniment programat în zona aleasă. Evenimentele apar aici automat, din calendarul HUB-ului. Înscrierile și prezența vin în etapa următoare.</p>
+            </div>
+          ) : (
+            <ul className="db-ev">
+              {ev.viitoare.slice(0, 5).map((e) => {
+                const [zi, luna] = dataScurta(e.data).split(' ')
+                return (
+                  <li key={e.id}>
+                    <Link to={`/platforma/evenimente/${e.id}`}>
+                      <span className="db-ev-zi"><b>{zi}</b><span>{luna}</span></span>
+                      <span className="db-ev-txt">
+                        <strong>{e.nume}</strong>
+                        <span>{[ore(e), e.localitate, e.judet].filter(Boolean).join(' · ') || (e.tipuri || []).join(', ')}</span>
+                      </span>
+                      <span className="st st-albastru">{(e.tipuri || [])[0] || 'Eveniment'}</span>
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
         </Card>
         <Card className="s4 h-mediu lat" titlu="Acorduri GDPR" sub="Coriștii corurilor confirmate" dreapta={<span className="st st-galben">vine cu etapa GDPR</span>}>
           <div className="db-gol">

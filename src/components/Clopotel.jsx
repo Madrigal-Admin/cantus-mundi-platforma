@@ -3,8 +3,10 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import { formatDataOra } from '../lib/coruri.js'
 
-// Unde duce o notificare: la cor (Adminii văd fișa corului, dirijorul pagina corului lui, aceeași adresă).
-const destinatie = (n) => (n.tip === 'invitatie_folosita' ? '/platforma/conturi' : n.cor_id ? `/platforma/coruri/${n.cor_id}` : null)
+// Unde duce o notificare: la cor (Adminii văd fișa corului, dirijorul pagina corului lui, aceeași adresă),
+// la conturi (invitație folosită) sau la calendar (eveniment anulat în HUB).
+const destinatie = (n) =>
+  n.tip === 'invitatie_folosita' ? '/platforma/conturi' : n.tip === 'eveniment_anulat' ? '/platforma/evenimente' : n.cor_id ? `/platforma/coruri/${n.cor_id}` : null
 
 // Clopoțelul din bara de sus: ultimele notificări, cu cele necitite marcate.
 export default function Clopotel() {
