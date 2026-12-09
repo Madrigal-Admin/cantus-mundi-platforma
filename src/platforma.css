@@ -645,9 +645,145 @@
 /* Evenimente (din HUB) */
 .plx .ev-data { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .plx .ev-taiat { text-decoration: line-through; color: var(--muted) !important; }
-.plx .ev-detalii { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 24px; margin: 4px 0 16px; }
-.plx .ev-detalii dt { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
-.plx .ev-detalii dd { margin: 0; }
+.plx .ev-etapa { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.plx .ev-cifre { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.plx .ev-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; border-radius: 12px; padding: 11px 14px; font-size: 13px; }
+.plx .ev-banner.galben { background: #fff8e6; border: 1px solid #ecd28a; color: var(--warn-ink); }
+.plx .ev-banner.albastru { background: #eef3fb; border: 1px solid #c5d7f0; color: #1d4f91; }
+.plx .ev-nesetat { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; background: var(--tint); }
+.plx .ev-nesetat p { margin-top: 4px; max-width: 620px; }
+.plx .ev-card-cap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px 16px; margin-bottom: 10px; }
+.plx .ev-card-cap .row-actions { align-items: center; }
+.plx div.ev-muta { flex-wrap: nowrap; }
+.plx .ev-muta .alege { min-width: 180px; height: 30px; }
+
+/* Cronologia etapelor */
+.plx .ev-cron { display: flex; list-style: none; margin: 8px 0 4px; padding: 0; overflow-x: auto; }
+.plx .ev-cron li { flex: 1 0 104px; position: relative; display: grid; justify-items: center; text-align: center; padding-top: 24px; font-size: 12px; color: var(--muted); }
+.plx .ev-cron li::before { content: ""; position: absolute; top: 8px; left: 0; right: 0; height: 3px; background: var(--line); }
+.plx .ev-cron li:first-child::before { left: 50%; }
+.plx .ev-cron li:last-child::before { right: 50%; }
+.plx .ev-cron-p { position: absolute; top: 2px; left: calc(50% - 7px); width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid var(--line-2); box-sizing: border-box; z-index: 1; }
+.plx .ev-cron-t { white-space: nowrap; }
+.plx .ev-cron-s { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.plx .ev-cron li.gata { color: var(--ok-ink); }
+.plx .ev-cron li.gata::before { background: var(--ok-ink); }
+.plx .ev-cron li.gata .ev-cron-p { background: var(--ok-ink); border-color: var(--ok-ink); }
+.plx .ev-cron li.cur { color: var(--accent); font-weight: 600; }
+.plx .ev-cron li.cur .ev-cron-p { border-color: var(--accent); box-shadow: 0 0 0 4px var(--tint); }
+.plx .ev-cron.oprit { opacity: .55; }
+
+/* Setarea (fereastra în 4 pași) */
+.plx .ev-set { display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: 18px; align-items: start; }
+.plx .ev-pasi { display: grid; gap: 4px; position: sticky; top: 0; }
+.plx .ev-pasi button { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 13px; color: var(--muted); text-align: left; cursor: pointer; min-width: 0; }
+.plx .ev-pasi button:hover { background: var(--soft); }
+.plx .ev-pasi button.cur { background: var(--tint); color: var(--deep); font-weight: 600; }
+.plx .ev-pasi button.cur .nr { background: var(--accent); color: #fff; box-shadow: none; }
+.plx .ev-pasi button.gata { color: var(--ok-ink); }
+.plx .ev-pasi button.gata .nr { background: var(--ok-ink); color: #fff; }
+.plx .ev-set-corp { display: grid; gap: 12px; min-width: 0; }
+.plx .ev-pas-t { font-size: 15px; font-weight: 600; margin: 0; }
+.plx .ev-set-corp > .hint { margin-top: -8px; }
+.plx .ev-set-jos { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 14px; }
+.plx .ev-moduri { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.plx .ev-optiuni { display: grid; gap: 8px; }
+.plx .ev-mod { display: grid; gap: 4px; text-align: left; padding: 13px 15px; border: 1.5px solid var(--line-2); border-radius: 13px; background: #fff; font: inherit; color: var(--ink); cursor: pointer; }
+.plx .ev-mod:hover { border-color: #e9b4a6; }
+.plx .ev-mod.on { border-color: var(--accent); background: #fdf8f6; box-shadow: 0 0 0 3px var(--tint); }
+.plx .ev-mod strong { font-size: 13.5px; }
+.plx .ev-mod-ic { font-size: 18px; }
+.plx .ev-mod-mic { padding: 10px 14px; }
+.plx .ev-niv { display: grid; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; min-width: 0; }
+.plx .ev-niv-t { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.plx .ev-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.plx .ev-chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border: 1px solid var(--line-2); border-radius: 99px; background: #fff; font: inherit; font-size: 12.5px; color: var(--ink); cursor: pointer; white-space: nowrap; }
+.plx .ev-chip small { font-size: 11px; color: var(--muted); }
+.plx .ev-chip.on { background: var(--tint); border-color: #f4c2b3; color: var(--deep); font-weight: 500; }
+.plx .ev-chip.on small { color: var(--deep); }
+.plx .ev-chip.blocat { border-style: dashed; cursor: default; }
+.plx span.ev-chip.blocat { background: var(--sand); color: var(--muted); }
+.plx .ev-chip-b { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 4px; border: 1.5px solid #c9c2bd; font-size: 10px; }
+.plx .ev-chip.on .ev-chip-b { background: var(--accent); border-color: var(--accent); color: #fff; }
+.plx .ev-det { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; }
+.plx .ev-det .lat { grid-column: 1 / -1; }
+.plx .ev-eti { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+.plx .ev-int { display: flex; align-items: center; gap: 8px; }
+.plx .ev-int input, .plx .ev-camp input, .plx .ev-nota input { height: 36px; width: 100%; min-width: 0; font: inherit; font-size: 14px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 9px; background: #fff; color: var(--ink); margin: 0; }
+.plx .ev-camp { display: grid; gap: 5px; font-size: 12.5px; color: var(--muted); }
+.plx .ev-camp > span { color: var(--ink); font-weight: 500; }
+.plx .ev-campuri { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px 14px; }
+.plx .ev-doua { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; align-items: start; }
+.plx .ev-tg-rand { display: flex; justify-content: space-between; align-items: center; gap: 14px; cursor: pointer; }
+.plx .ev-tg-rand > span { display: grid; gap: 2px; }
+.plx .ev-tg { appearance: none; -webkit-appearance: none; flex: 0 0 34px; width: 34px; height: 20px; margin: 0; border-radius: 99px; background: #c9c2bd; position: relative; cursor: pointer; transition: background .15s; }
+.plx .ev-tg::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .15s; }
+.plx .ev-tg:checked { background: var(--accent); }
+.plx .ev-tg:checked::after { left: 16px; }
+.plx .ev-tg:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.plx .ev-avert, .plx .ev-pastila.galben { background: #fff8e6; border: 1px solid #ecd28a; color: var(--warn-ink); }
+.plx .ev-est { width: 270px; display: grid; gap: 4px; align-content: start; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; position: sticky; top: 0; }
+.plx .ev-est-n { font-size: 32px; font-weight: 600; color: var(--accent); line-height: 1.1; margin-top: 6px; }
+.plx .ev-palnie { list-style: none; margin: 8px 0 6px; padding: 0; display: grid; gap: 6px; }
+.plx .ev-palnie li { display: grid; grid-template-columns: 74px 1fr 26px; gap: 8px; align-items: center; font-size: 12px; }
+.plx .ev-palnie b { text-align: right; }
+.plx .ev-palnie-p { height: 12px; border-radius: 6px; background: var(--sand); overflow: hidden; }
+.plx .ev-palnie-p i { display: block; height: 100%; background: var(--accent); border-radius: 6px; }
+.plx .ev-est .alert { margin: 6px 0 0; font-size: 12px; padding: 8px 10px; }
+.plx .ev-est-lista { list-style: none; margin: 6px 0 0; padding: 0; max-height: 220px; overflow-y: auto; display: grid; gap: 4px; }
+.plx .ev-est-lista li { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; min-width: 0; }
+.plx .ev-bifa { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+
+/* Pagina evenimentului la dirijor */
+.plx .ev-pastile { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.plx .ev-pastila { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 99px; background: var(--soft); border: 1px solid var(--line); font-size: 12.5px; white-space: nowrap; }
+.plx .ev-descriere { margin-top: 12px; white-space: pre-line; }
+.plx .ev-coruri { display: grid; gap: 8px; margin-top: 10px; }
+.plx .ev-cor { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 16px; padding: 12px 14px; border-radius: 11px; background: var(--soft); border: 1px solid var(--line); }
+.plx .ev-cor .row-actions { align-items: center; }
+.plx .ev-coristi { display: flex; flex-wrap: wrap; gap: 7px; max-height: 260px; overflow-y: auto; }
+.plx .ev-video { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: var(--ink); }
+.plx .ev-video.mic { max-width: 420px; }
+.plx .ev-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.plx .ev-video.gol { display: grid; place-items: center; color: #cfc8c3; font-size: 13px; }
+.plx .ev-lista-d { padding: 8px; display: grid; gap: 2px; }
+.plx .ev-rand-d { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto 14px; gap: 12px; align-items: center; padding: 9px 8px; border-radius: 10px; color: inherit; text-decoration: none; }
+.plx .ev-rand-d:hover { background: var(--soft); opacity: 1; }
+.plx .ev-rand-t { display: grid; gap: 1px; min-width: 0; }
+.plx .ev-rand-t strong { font-weight: 500; }
+.plx .ev-ce { color: var(--deep); }
+.plx .ev-sag { color: var(--muted); font-size: 18px; }
+
+/* Jurizare și clasament */
+.plx .ev-jur { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 14px; align-items: start; }
+.plx .ev-jur-lista { padding: 10px; display: grid; gap: 3px; position: sticky; top: 12px; }
+.plx .ev-jur-lista > .meta { padding: 2px 8px 6px; }
+.plx .ev-jur-lista button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 9px 10px; border: 1.5px solid transparent; border-radius: 10px; background: none; font: inherit; text-align: left; color: var(--ink); cursor: pointer; }
+.plx .ev-jur-lista button > span:first-child { display: grid; }
+.plx .ev-jur-lista button:hover { background: var(--soft); }
+.plx .ev-jur-lista button.on { background: var(--tint); border-color: #f4c2b3; }
+.plx .ev-jur-dr { display: grid; gap: 14px; min-width: 0; }
+.plx .ev-nota { display: flex; align-items: center; gap: 12px; margin: 10px 0 12px; }
+.plx .ev-nota input { width: 110px; flex: 0 0 110px; height: 48px; font-size: 24px; font-weight: 600; }
+.plx .ev-nota input.lipsa { border-color: var(--accent); background: var(--tint); }
+.plx .ev-com { white-space: normal; color: var(--muted); font-size: 12px; min-width: 160px; }
+.plx .ev-media { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
+.plx .ev-media strong { font-size: 16px; }
+.plx .ev-clas td { white-space: nowrap; }
+.plx .ev-clas tr.ev-plafon td { border-bottom: 2px dashed var(--accent); }
+.plx .ev-medie { font-size: 14px; margin-right: 6px; }
+@media (max-width: 1100px) {
+  .plx .ev-set { grid-template-columns: minmax(0, 1fr); }
+  .plx .ev-pasi { position: static; display: flex; overflow-x: auto; }
+  .plx .ev-est { position: static; width: auto; }
+  .plx .ev-jur { grid-template-columns: minmax(0, 1fr); }
+  .plx .ev-jur-lista { position: static; }
+}
+@media (max-width: 900px) {
+  .plx .ev-cifre { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .plx .ev-moduri, .plx .ev-det { grid-template-columns: minmax(0, 1fr); }
+  .plx .ev-int input, .plx .ev-camp input { font-size: 16px; }
+}
 .plx .db-ev { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .plx .db-ev li a { display: grid; grid-template-columns: 54px 1fr auto; gap: 12px; align-items: center; padding: 9px 6px; border-radius: 10px; color: inherit; text-decoration: none; }
 .plx .db-ev li a:hover { background: var(--sand); }

@@ -17,8 +17,9 @@ import { Coruri, CorulDupaRol, DoarDirijor } from './platforma/coruri/index.jsx'
 import FormularCor from './platforma/coruri/FormularCor.jsx'
 import ListaDirijori from './platforma/dirijori/ListaDirijori.jsx'
 import FisaDirijor from './platforma/dirijori/FisaDirijor.jsx'
-import ListaEvenimente from './platforma/evenimente/ListaEvenimente.jsx'
-import FisaEveniment from './platforma/evenimente/FisaEveniment.jsx'
+import { Calendar, PaginaEveniment } from './platforma/evenimente/index.jsx'
+import Jurizare from './platforma/evenimente/Jurizare.jsx'
+import Clasament from './platforma/evenimente/Clasament.jsx'
 import Dashboard from './platforma/dashboard/Dashboard.jsx'
 import { Conturi } from './platforma/Conturi.jsx'
 import { Regiuni } from './platforma/Regiuni.jsx'
@@ -90,9 +91,10 @@ export default function App() {
             <Route path="dirijori" element={<DoarStaff><ListaDirijori /></DoarStaff>}>
               <Route path=":id" element={<FisaDirijor />} />
             </Route>
-            <Route path="evenimente" element={<DoarStaff altfel={<InCurand />}><ListaEvenimente /></DoarStaff>}>
-              <Route path=":id" element={<FisaEveniment />} />
-            </Route>
+            <Route path="evenimente" element={<Calendar />} />
+            <Route path="evenimente/:id" element={<PaginaEveniment />} />
+            <Route path="evenimente/:id/jurizare" element={<DoarStaff><Jurizare /></DoarStaff>} />
+            <Route path="evenimente/:id/clasament" element={<DoarStaff><Clasament /></DoarStaff>} />
             <Route path="coruri/nou" element={<DoarDirijor><FormularCor key="nou" /></DoarDirijor>} />
             <Route path="coruri/:id/editeaza" element={<DoarDirijor><FormularCor /></DoarDirijor>} />
             <Route path="*" element={<InCurand />} />

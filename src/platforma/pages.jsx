@@ -36,7 +36,7 @@ export function Acasa() {
   useEffect(() => {
     incarcaListaCoruri().then((c) => setCoruri(c.filter((x) => x.gestionez))).catch(() => setCoruri([]))
     incarcaEvenimente().then(setEvenimente).catch(() => setEvenimente([]))
-    supabase.from('notificari').select('id, tip, cor_id, text, citita, creat_la').order('creat_la', { ascending: false }).limit(4).then(({ data }) => setRecente(data || []))
+    supabase.from('notificari').select('id, tip, cor_id, eveniment_id, text, citita, creat_la').order('creat_la', { ascending: false }).limit(4).then(({ data }) => setRecente(data || []))
     if (!esteAdmin) incarcaRegiuniMele(profil.id).then((r) => setRegiuniMele(r.map((x) => x.nume))).catch(() => {})
   }, [esteAdmin, profil.id])
 

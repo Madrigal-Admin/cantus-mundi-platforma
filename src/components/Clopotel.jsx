@@ -13,7 +13,7 @@ export default function Clopotel() {
   const ref = useRef(null)
 
   const incarca = useCallback(async () => {
-    const { data } = await supabase.from('notificari').select('id, tip, cor_id, text, citita, creat_la').order('creat_la', { ascending: false }).limit(20)
+    const { data } = await supabase.from('notificari').select('id, tip, cor_id, eveniment_id, text, citita, creat_la').order('creat_la', { ascending: false }).limit(20)
     setLista(data || [])
   }, [])
 

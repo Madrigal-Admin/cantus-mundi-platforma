@@ -40,6 +40,7 @@ Regulile de mai jos se aplică la FIECARE modificare sau funcție nouă. Verific
 - `src/components/` – componente comune (antet, subsol, `Combobox`, `Alege` (listă derulantă), `Dialog` (confirmări, mesaje, fișe), `BaraSus`, `Campuri` pentru câmpuri de formular, `CampuriLoc` pentru localitate și instituție).
 - `src/platforma/coruri/` – paginile corurilor: pentru dirijor (listă, formular, pagina corului) și pentru Admini (`ListaCoruri`, `FisaCor`, cu decizia asupra cererii). Aceeași adresă `/platforma/coruri/:id` arată fișa pentru Admini și pagina corului pentru dirijor (`CorulDupaRol`).
 - `src/platforma/dirijori/` – lista și fișa dirijorilor, pentru Admini.
+- `src/platforma/evenimente/` – Calendarul: lista pentru Admini, calendarul dirijorului, pagina evenimentului (aceeași adresă, alt conținut pe rol: `index.jsx`), setarea în 4 pași, jurizarea și clasamentul. `Etape.jsx` are eticheta etapei și cronologia.
 - `src/platforma/lista/` – piesele comune ale listelor de Admini: `TabelLista` (sortare, coloane, export, editare în tabel) și `Grafice` (cifre, bare), `Filtre` (panoul de filtre și etichetele).
 - `supabase/migrations/` – schema bazei de date.
 - `supabase/scripts/` – scripturi folosite manual (pregătirea listelor CSV, ștergerea conturilor de test); nu sunt migrări.
@@ -90,12 +91,25 @@ Regulile de mai jos se aplică la FIECARE modificare sau funcție nouă. Verific
 ## 5f. Evenimente din HUB (0014)
 
 - HUB-ul este singura sursă. Tabelul `evenimente` e o copie: nu se scrie în el din aplicație (nicio politică de scriere), doar `primeste_evenimente_hub` (apelată de HUB cu parola comună din `hub_legatura`).
-- **Portiță (decizie 9 dec.):** evenimentul primit din HUB se „setează” apoi în Cantus de reprezentant: cu înscrieri deschise sau cu coruri asignate direct, în ce regiuni se vede, cu ce opțiuni și din ce moment îl văd dirijorii. Până la publicare, dirijorii nu văd evenimentul.
-- Datele proprii Cantus (setări, înscrieri, prezență, adeverințe) vor sta în tabele separate, legate prin `evenimente.id`, ca o retrimitere din HUB să nu le atingă niciodată.
-- Nimic nu se șterge: anulat / șters / fără tip Cantus în HUB → `anulat = true`. Notificarea `eveniment_anulat` pleacă doar la trecerea din activ în anulat. **Portiță:** când apar înscrierile, `notifica_eveniment_anulat` primește și dirijorii corurilor înscrise.
+- Datele proprii Cantus (setări, înscrieri, juriu, note; mai târziu prezență, adeverințe) stau în tabele separate, legate prin `evenimente.id` (0015), ca o retrimitere din HUB să nu le atingă niciodată.
+- Nimic nu se șterge: anulat / șters / fără tip Cantus în HUB → `anulat = true`. Notificarea `eveniment_anulat` pleacă doar la trecerea din activ în anulat, la Admini și la dirijorii corurilor înscrise sau alese.
 - Parola comună (`hub_legatura.secret`, `cantus_legatura.secret` în HUB) nu se citește din aplicație și nu se pune în cod sau în Netlify. Dacă se schimbă, se rulează din nou configurarea în ambele proiecte (`docs/LEGATURA-HUB.md`).
 - Județul evenimentului se află din codul SIRUTA trimis de HUB (sau, în lipsă, după numele județului). Evenimentele fără județ (online, naționale) apar la toți reprezentanții.
 - Trimiterea e asincronă (pg_net): o eroare de rețea nu blochează niciodată salvarea în HUB; plasa de siguranță e retrimiterea completă (lunea / „Sincronizează acum”).
+
+## 5g. Setarea evenimentelor, înscrieri, jurizare (0015)
+
+- Tabele: `evenimente_setari` (1 rând pe eveniment; criteriile de vizibilitate în `criterii` jsonb), `evenimente_juriu`, `evenimente_inscrieri`, `evenimente_note`. Setările și juriul le citesc doar Adminii; înscrierile și notele nu se citesc direct din tabele, ci doar prin funcții (`inscrieri_eveniment`, `note_eveniment`, `evenimentele_mele`), care filtrează pe drepturi.
+- Cine face ce: `poate_seta_eveniment` (Adminul General oricând; reprezentantul regiunii gazdă la evenimentele regionale), `gestioneaza_inscriere` (cine setează + reprezentantul regiunii corului), `e_jurat`, `vede_notele` (juriu + cine setează + Adminul General). Regulile sunt în baza de date, nu doar în butoane.
+- Etapa (`etapa_eveniment`) se calculează la citire: etapa mutată manual sau, dacă e mai departe, cea dată de calendar (deschiderea și termenul înscrierilor, plafonul atins, ziua evenimentului). Publicarea programată funcționează la fel (vizibil de la `publicare_la`), deci nu e nevoie de job programat. La publicarea programată nu pleacă notificare; la „Publică acum”, da.
+- Criteriile (`coruri_dupa_criterii`) sunt aceleași pentru estimare, vizibilitate și înscriere: o listă goală la un nivel = fără restricție. Regiunea gazdă se adaugă mereu la evenimentele regionale.
+- Schimbarea datei în HUB, după publicare, se păstrează în `data_anterioara` și se anunță doar responsabilul; dirijorii sunt anunțați doar dacă el apasă „Anunță dirijorii înscriși”. Termenele nu se mută singure.
+- Video: coloanele `video_sursa` ('link' / 'fisier'), `video_link`, `video_fisier` sunt varianta finală; acum se acceptă doar 'link'.
+
+### Înainte de lansare (de nu uitat)
+1. **GDPR la înscriere:** acum, la teste, se pot bifa toți coriștii confirmați (`verifica_coristi_inscriere`). La lansare se permit doar coriștii cu acordul GDPR semnat (după etapa GDPR), iar textul de test din formularul de înscriere (`EvenimentDirijor.jsx`) se scoate.
+2. **Video:** linkul YouTube / Vimeo e temporar. Se înlocuiește cu încărcarea fișierului în Shared Drive-ul organizației (`cantusmundi.com`), citit doar de platformă (cont tehnic, Edge Function care verifică drepturile și trimite videoul în bucăți). Se scot atunci: `link_video_valid`, ramura 'link' din `inscrie_cor`, `linkVideoValid` / `adresaRedare` din `src/lib/evenimente.js` și iframe-urile YouTube / Vimeo.
+3. Supabase trece pe planul Pro (traficul video).
 
 ## 6. Avertismente cunoscute
 - `npm audit` raportează probleme în `vite` și `esbuild` (versiunile 5.x / 0.21). Ele afectează doar serverul de dezvoltare local (`npm run dev`), nu site-ul publicat. Se rezolvă prin actualizarea majoră a lui Vite, planificată o dată pe an (stare la 7 nov 2026: neactualizat).

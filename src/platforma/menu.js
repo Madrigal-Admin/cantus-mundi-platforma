@@ -68,7 +68,7 @@ export const MENIURI = {
     acasa,
     { id: 'coruri', label: 'Corurile mele', path: '/platforma/coruri', icon: 'music' },
     { id: 'cursuri', label: 'Cursuri de formare', path: '/platforma/cursuri', icon: 'cap', soon: true },
-    { id: 'evenimente', label: 'Calendar', path: '/platforma/evenimente', icon: 'calendar', soon: true, dupaConfirmare: true },
+    { id: 'evenimente', label: 'Calendar', path: '/platforma/evenimente', icon: 'calendar' },
     { id: 'materiale', label: 'Materiale și partituri', path: '/platforma/materiale', icon: 'book', soon: true, dupaConfirmare: true },
   ],
   corist: [
@@ -89,7 +89,7 @@ export const DESCRIERI = {
   cursuri: 'Cursurile de formare organizate de Cantus Mundi, cu înscriere direct din cont.',
   coruri: 'Înregistrarea și confirmarea corurilor, dirijori principali și secundari, istoricul fiecărui cor.',
   corist: 'Lista coriștilor din fiecare cor, adăugați manual de dirijor, cu trimiterea linkului GDPR către corist sau părinte.',
-  evenimente: 'Calendarul evenimentelor importate din Hub-ul Madrigal, sesiuni de înscriere, statusuri și prezență.',
+  evenimente: 'Evenimentele la care participă corul tău, cu etapa fiecăruia. Vin în curând și pentru coriști.',
   adeverinte: 'Lista documentelor GDPR și a adeverințelor (sortabilă) și zona de administrare a șabloanelor.',
   materiale: 'Materiale educaționale, partituri și cursuri video, vizibile conform rolului. Adminii le gestionează și le distribuie conturilor utilizatorilor.',
   tichete: 'Tichete adresate reprezentanților zonali, cu răspuns și istoric.',
