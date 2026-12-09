@@ -161,7 +161,7 @@ export function Harta({ valori, stinse, ales, onAlege, detalii }) {
             key={cod}
             d={j.d}
             fill={culoare(cod)}
-            className={`db-judet ${ales === cod ? 'ales' : ''} ${peste === cod ? 'peste' : ''}`}
+            className="db-judet"
             onMouseEnter={() => setPeste(cod)}
             onMouseLeave={() => setPeste((p) => (p === cod ? null : p))}
             onClick={() => onAlege(cod)}
@@ -169,6 +169,15 @@ export function Harta({ valori, stinse, ales, onAlege, detalii }) {
             <title>{detalii(cod).nume}</title>
           </path>
         ))}
+        {/* Conturul județului ales / peste care e mouse-ul se desenează ULTIMUL, deasupra vecinilor: halo alb + linie roșie, continuu. */}
+        {[...new Set([ales, peste].filter((c) => c && c !== 'B'))].map((cod) =>
+          JUDETE[cod] ? (
+            <g key={`contur-${cod}`} fill="none" strokeLinejoin="round" pointerEvents="none">
+              <path d={JUDETE[cod].d} stroke="#fff" strokeWidth="5" />
+              <path d={JUDETE[cod].d} stroke={ROSU} strokeWidth="2.2" />
+            </g>
+          ) : null,
+        )}
         {Object.entries(JUDETE)
           .filter(([cod]) => cod !== 'B' && cod !== 'IF')
           .map(([cod, j]) => {
@@ -184,11 +193,17 @@ export function Harta({ valori, stinse, ales, onAlege, detalii }) {
         <line x1={JUDETE.B.cx} y1={JUDETE.B.cy} x2={JUDETE.B.cx + 30} y2={JUDETE.B.cy + 40} stroke="#8a827d" strokeWidth="1" />
         <circle
           cx={JUDETE.B.cx + 36} cy={JUDETE.B.cy + 46} r="14" fill={culoare('B')} stroke={ROSU} strokeWidth="1.2"
-          className={`db-judet db-bucuresti ${ales === 'B' ? 'ales' : ''} ${peste === 'B' ? 'peste' : ''}`}
+          className="db-judet db-bucuresti"
           onMouseEnter={() => setPeste('B')} onMouseLeave={() => setPeste((p) => (p === 'B' ? null : p))} onClick={() => onAlege('B')}
         >
           <title>București</title>
         </circle>
+        {(ales === 'B' || peste === 'B') && (
+          <g fill="none" pointerEvents="none">
+            <circle cx={JUDETE.B.cx + 36} cy={JUDETE.B.cy + 46} r="14" stroke="#fff" strokeWidth="5" />
+            <circle cx={JUDETE.B.cx + 36} cy={JUDETE.B.cy + 46} r="14" stroke={ROSU} strokeWidth="2.2" />
+          </g>
+        )}
         <text x={JUDETE.B.cx + 36} y={JUDETE.B.cy + 50} textAnchor="middle" className="db-et-cod" style={{ fill: text('B'), pointerEvents: 'none' }}>
           {stinse?.has('B') ? '' : valori.B?.n || 0}
         </text>

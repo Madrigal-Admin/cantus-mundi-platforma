@@ -558,8 +558,9 @@
 .plx .db-sub { font-size: 11.5px; color: var(--muted); }
 .plx .db-cap .db-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .plx .db-corp { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; position: relative; }
-.plx .db-cerc { display: flex; align-items: center; gap: 14px; }
-.plx .db-cerc svg { width: 112px; height: 112px; flex: 0 0 112px; }
+.plx .db-cerc { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+.plx .db-cerc svg { width: 100%; max-width: 180px; height: auto; }
+.plx .db-cerc .db-legenda { width: 100%; flex: none; }
 .plx .db-cerc-n { font-size: 24px; font-weight: 600; fill: var(--ink); }
 .plx .db-cerc-sub { font-size: 10.5px; fill: var(--muted); }
 .plx .db-corp > .db-bare { margin-bottom: auto; }
@@ -597,12 +598,9 @@
 .plx .db-harta-top .db-sub { margin-bottom: 4px; }
 .plx .db-harta svg { width: 100%; height: auto; display: block; }
 .plx .db-judet { stroke: #fff; stroke-width: 1.2; stroke-linejoin: round; cursor: pointer; transition: opacity .1s; }
-.plx .db-judet.peste { stroke: var(--ink); stroke-width: 1.8; }
-.plx .db-judet.ales { stroke: var(--ink); stroke-width: 2.6; }
 .plx .db-et { pointer-events: none; font-size: 12px; }
 .plx .db-et-cod { font-size: 12px; font-weight: 600; }
 .plx .db-judet.db-bucuresti { stroke: #c92e0d; stroke-width: 1.2; }
-.plx .db-judet.db-bucuresti.peste, .plx .db-judet.db-bucuresti.ales { stroke: var(--ink); stroke-width: 2; }
 .plx .db-tip { position: absolute; top: 8px; right: 8px; width: 200px; background: #fff; border-radius: 12px; box-shadow: 0 12px 30px rgba(35, 31, 30, .18); padding: 12px 14px; pointer-events: none; }
 .plx .db-tip dl { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; margin: 8px 0 0; font-size: 12px; }
 .plx .db-tip dt { margin: 0; }
