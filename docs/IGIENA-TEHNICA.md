@@ -78,9 +78,14 @@ Regulile de mai jos se aplică la FIECARE modificare sau funcție nouă. Verific
 - Dirijor dezactivat (`seteaza_status`): legăturile cu corurile NU se șterg. Corurile la care era principal apar „Fără dirijor” (`de_rezolvat = 'fara_dirijor'`), cu istoric și notificare `cor_fara_dirijor` către reprezentanții regiunii. La reactivare, corurile care nu au primit alt dirijor revin la el. `atribuie_dirijor` alege un dirijor principal nou (activ, cu date completate); fostul principal e scos din cor și, dacă e activ, primește notificarea `cor_preluat` (fără legătură spre cor, pentru că nu-l mai vede).
 - „De rezolvat” (insigna de la Coruri, bannerul din listă, cadranul de pe Acasă) se calculează într-un singur loc, `lista_coruri` / `numar_de_rezolvat`: cerere în așteptare, coriști noi de confirmat, cor fără dirijor activ, doar în regiunile contului.
 - Editarea de către Admini: doar corurile confirmate (cele neconfirmate le corectează dirijorul, prin clarificări) și doar câmpurile permise. Localitatea, instituția și e-mailul nu se schimbă de aici, pentru că țin de regiune, de lista instituțiilor și de autentificare. Fiecare modificare a corului intră în cronologie (`editat`).
-- Dashboard: o singură pagină pentru Admin General și reprezentanți; grilă de 12 coloane (rânduri 8+4 / 4+4+4 / 8+4, carduri de aceeași înălțime pe rând), responsive la 1000 și 640 px; stiluri `.db-*` în `platforma.css`, inclusiv `@media print` pentru PDF. Datele noi: doar `statistici_coristi` (0013). **Portiță:** cardul Acorduri GDPR (după etapa GDPR) are deja locul în grilă.
+- Dashboard: o singură pagină pentru Admin General și reprezentanți; grilă de 12 coloane, compactă (rânduri 6+3+3 / 3+3+3+3 / 4+5+3; înălțimi minime 318 / 206 / 228 px), responsive la 1320 și 640 px (sub 1320: 2 carduri pe rând, evenimentele coboară sub perechea „Coruri noi” + GDPR prin `order`); stiluri `.db-*` în `platforma.css`, inclusiv `@media print` pentru PDF. Datele noi: doar `statistici_coristi` (0013). **Portiță:** cardul Acorduri GDPR (după etapa GDPR) are deja locul în grilă.
 - Zona reprezentantului (`useZona` în `src/lib/admin.js`): „mele” implicit, „tara” la cerere; aceeași alegere pentru Coruri și Dirijori, ținută în browser per cont. E doar afișare: drepturile reale vin din `gestionez` (calculat în baza de date), deci rândurile din alte regiuni nu se pot modifica oricum.
 - Coloanele alese în liste se țin în browser (`localStorage`, cu rezervă dacă lipsește); nu sunt date de business.
+
+## 5e2. Acasă și Dashboard (polish 9 dec.)
+
+- Acasă = acțiuni (De rezolvat, evenimente, notificări, scurtături); Dashboard = statistici. Nu se pun cifre în Acasă și nu se pune „De rezolvat” în Dashboard.
+- Harta: scara de culoare are un minim vizibil (un singur cor = roșu plin), județele fără coruri sunt roz (`#f7e4de`), București are cerc propriu (`.db-bucuresti`). Destinațiile notificărilor stau într-un singur loc: `src/lib/notificari.js` (folosit de clopoțel și de Acasă).
 
 ## 5f. Evenimente din HUB (0014)
 

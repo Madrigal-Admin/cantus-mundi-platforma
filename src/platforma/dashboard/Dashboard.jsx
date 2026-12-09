@@ -169,7 +169,7 @@ export default function Dashboard() {
       trimise: lunar('trimis_la', false),
       decise: lunar('decis_la', true),
       ani,
-      deRezolvat: coruri.filter((c) => c.de_rezolvat),
+      noi30: coruri.filter((x) => zileInUrma(x.trimis_la, 30)),
     }
   }, [date, zona, definitii, valori, judetDupaId, regiuneDupaId, an])
 
@@ -180,6 +180,10 @@ export default function Dashboard() {
   const coristi = c.confirmate.reduce((s, x) => s + x.nr_coristi, 0)
   const urban = c.confirmate.filter((x) => x.mediu === 'urban').length
   const rural = c.confirmate.filter((x) => x.mediu === 'rural').length
+  const toateJudetele = Object.entries(c.peJudet)
+    .map(([cod, v]) => ({ cheie: cod, eticheta: date.judete.find((j) => j.abreviere === cod)?.nume || cod, n: v.n }))
+    .sort((x, y) => y.n - x.n)
+  const topJudete = toateJudetele.slice(0, 5)
   const stinse =
     zona === 'mele' ? new Set(date.judete.filter((j) => j.abreviere && !regiuniMeleIds.includes(j.regiune_id)).map((j) => j.abreviere)) : null
   const detaliiJudet = (cod) => {
@@ -194,7 +198,6 @@ export default function Dashboard() {
       media: v?.cuVarsta ? zecimal(v.sumaVarsta / v.cuVarsta) : '—',
     }
   }
-  const nr = (k) => c.deRezolvat.filter((x) => x.de_rezolvat === k).length
   const unde = !comutator ? '' : zona === 'tara' ? ' · toată țara' : regiuniMele.length === 1 ? ` · regiunea ${regiuniMele[0]}` : ' · regiunile tale'
 
   return (
@@ -213,35 +216,41 @@ export default function Dashboard() {
         <div className="db-cifre">
           <div className="card db-cifra"><span className="db-sub">Coruri confirmate</span><b>{numar(c.confirmate.length)}</b><span className="db-sub">din {numar(c.coruri.length)} trimise · <em>+{c.confirmate.filter((x) => zileInUrma(x.decis_la, 30)).length} în 30 zile</em></span></div>
           <div className="card db-cifra"><span className="db-sub">Dirijori activi</span><b>{numar(c.dirijori.filter((d) => d.activitate === 'activ').length)}</b><span className="db-sub">din {numar(c.dirijori.length)} cu cont</span></div>
-          <div className="card db-cifra"><span className="db-sub">Coriști</span><b>{numar(coristi)}</b><span className="db-sub">{c.confirmate.length ? `${Math.round(coristi / c.confirmate.length)} pe cor, în medie` : '—'} · <em>+{numar(c.noiCoristi)} în 30 zile</em></span></div>
+          <div className="card db-cifra"><span className="db-sub">Coriști</span><b>{numar(coristi)}</b><span className="db-sub">{c.confirmate.length ? `${Math.round(coristi / c.confirmate.length)} pe cor` : '—'} · <em>+{numar(c.noiCoristi)} în 30 zile</em></span></div>
           <div className="card db-cifra"><span className="db-sub">Media de vârstă</span><b>{c.media === null ? '—' : `${zecimal(c.media)} ani`}</b><span className="db-sub">{c.totalVarste ? `${Math.round((c.sub16 / c.totalVarste) * 100)}% sub 16 ani` : '—'}</span></div>
-          <Link to="/platforma/coruri?vezi=de_rezolvat" className="card db-cifra db-rezolvat">
-            <span className="db-sub">De rezolvat</span>
-            <b>{c.deRezolvat.length}</b>
-            <span className="db-sub">{c.deRezolvat.length ? `${nr('cerere')} cereri · ${nr('coristi')} coriști noi · ${nr('fara_dirijor')} fără dirijor` : 'Nimic în așteptare'}</span>
+          <div className="card db-cifra"><span className="db-sub">Coruri noi (30 zile)</span><b>{c.noi30.length}</b><span className="db-sub">{c.noi30.filter((x) => x.status === 'confirmat').length} confirmate</span></div>
+          <Link to="/platforma/evenimente" className="card db-cifra db-cifra-leg">
+            <span className="db-sub">Evenimente luna aceasta</span>
+            <b>{ev.luna}</b>
+            <span className="db-sub">{ev.viitoare[0] ? `următorul: ${dataScurta(ev.viitoare[0].data)}` : 'nimic programat'}</span>
           </Link>
         </div>
 
-        <Card className="s8 h-mare" titlu="Coruri pe județe" sub={zona === 'mele' ? 'Corurile confirmate din regiunea ta · culoarea = câte coruri' : 'Corurile confirmate · culoarea = câte coruri are județul'}>
-          <Harta valori={c.peJudet} stinse={stinse} ales={valori.judet} onAlege={(cod) => !stinse?.has(cod) && comuta('judet', cod)} detalii={detaliiJudet} />
+        <Card className="s6 h-mare" titlu="Coruri pe județe" sub={zona === 'mele' ? 'Corurile confirmate din regiunea ta · culoarea = câte coruri' : 'Corurile confirmate · culoarea = câte coruri'}>
+          <div className="db-harta-rand">
+            <Harta valori={c.peJudet} stinse={stinse} ales={valori.judet} onAlege={(cod) => !stinse?.has(cod) && comuta('judet', cod)} detalii={detaliiJudet} />
+            <div className="db-harta-top">
+              <div className="db-sub">Top județe</div>
+              <Bare
+                randuri={topJudete}
+                ales={valori.judet ? [valori.judet] : []}
+                onAlege={(cod) => comuta('judet', cod)}
+                gol="Încă nu sunt coruri confirmate."
+              />
+            </div>
+          </div>
         </Card>
         {zona === 'tara' ? (
-          <Card className="s4 h-mare lat" titlu="Coruri pe regiuni" sub="Click pe o regiune = filtrează">
+          <Card className="s3 h-mare lat" titlu="Coruri pe regiuni" sub="Click = filtrează">
             <Bare randuri={c.regiuni} ales={valori.regiune || []} onAlege={(id) => comuta('regiune', id)} />
           </Card>
         ) : (
-          <Card className="s4 h-mare lat" titlu="Coruri pe județe" sub="Regiunea ta · click pe un județ = filtrează">
-            <Bare
-              randuri={Object.entries(c.peJudet)
-                .map(([cod, v]) => ({ cheie: cod, eticheta: date.judete.find((j) => j.abreviere === cod)?.nume || cod, n: v.n }))
-                .sort((x, y) => y.n - x.n)}
-              ales={valori.judet ? [valori.judet] : []}
-              onAlege={(cod) => comuta('judet', cod)}
-            />
+          <Card className="s3 h-mare lat" titlu="Coruri pe județe" sub="Regiunea ta · click = filtrează">
+            <Bare randuri={toateJudetele} ales={valori.judet ? [valori.judet] : []} onAlege={(cod) => comuta('judet', cod)} />
           </Card>
         )}
 
-        <Card className="s4 h-mic" titlu="Status coruri" sub="Activ / pasiv / inactiv · confirmate">
+        <Card className="s3 h-mare lat" titlu="Status coruri" sub="Activ / pasiv / inactiv">
           <Cerc
             segmente={Object.entries(ACTIVITATE).map(([k, a]) => ({ cheie: k, eticheta: a.eticheta, culoare: a.culoare, n: c.confirmate.filter((x) => x.activitate === k).length }))}
             centru={c.confirmate.length}
@@ -250,10 +259,10 @@ export default function Dashboard() {
             onAlege={(k) => comuta('status', k)}
           />
         </Card>
-        <Card className="s4 h-mic" titlu="Tip cor" sub="Corurile confirmate">
-          <Cerc segmente={c.tipuri} centru={c.tipuri.length} subCentru={c.tipuri.length === 1 ? 'tip' : 'tipuri'} ales={valori.tip} onAlege={(k) => k !== 'Nespecificat' && comuta('tip', k)} />
+        <Card className="s3 h-mic" titlu="Tip cor" sub="Corurile confirmate · click = filtrează">
+          <Bare randuri={c.tipuri} ales={valori.tip || []} onAlege={(k) => k !== 'Nespecificat' && comuta('tip', k)} />
         </Card>
-        <Card className="s4 h-mic" titlu="Mediu și mărime" sub="Urban / rural · coriști pe cor">
+        <Card className="s3 h-mic" titlu="Mediu și mărime" sub="Urban / rural · coriști pe cor">
           {c.confirmate.length ? (
             <>
               <div className="db-mediu">
@@ -263,7 +272,7 @@ export default function Dashboard() {
                   </button>
                 )}
                 {rural > 0 && (
-                  <button type="button" style={{ flex: 1, background: '#e0a526' }} onClick={() => comuta('mediu', 'rural')} title="Click = filtrează">
+                  <button type="button" style={{ flex: 1, background: '#e8826c' }} onClick={() => comuta('mediu', 'rural')} title="Click = filtrează">
                     Rural {Math.round((rural / (urban + rural || 1)) * 100)}%
                   </button>
                 )}
@@ -280,27 +289,27 @@ export default function Dashboard() {
           )}
         </Card>
 
-        <Card className="s4 h-mic" titlu="Coriști pe vârste" sub={`${numar(c.totalVarste)} coriști · media ${c.media === null ? '—' : `${zecimal(c.media)} ani`}`}>
+        <Card className="s3 h-mic" titlu="Coriști pe vârste" sub={`${numar(c.totalVarste)} coriști · media ${c.media === null ? '—' : `${zecimal(c.media)} ani`}`}>
           <div className="db-sub db-leg-varste">
             <span><i style={{ background: ROSU }} /> sub 16 (acord părinte)</span>
             <span><i style={{ background: '#e8826c' }} /> 16+</span>
           </div>
           <Coloane coloane={c.coloane} />
         </Card>
+        <Card className="s3 h-mic" titlu="Repertoriu" sub="Un cor poate avea mai multe">
+          <Bare randuri={c.repertoriu} />
+        </Card>
+
         <Card
-          className="s4 h-mic"
+          className="s4 h-mediu"
           titlu="Coruri noi pe lună"
           sub="Trimise vs. confirmate"
           dreapta={<Alege className="alege-mic" ariaLabel="Anul" value={an} onChange={setAn} optiuni={c.ani.map((x) => ({ valoare: x, eticheta: x }))} />}
         >
           <Linii serii={[{ eticheta: 'trimise', valori: c.trimise, culoare: ROSU }, { eticheta: 'confirmate', valori: c.decise, culoare: '#2f8f5b', punctat: true }]} />
         </Card>
-        <Card className="s4 h-mic" titlu="Repertoriu" sub="Un cor poate avea mai multe">
-          <Bare randuri={c.repertoriu} culoare="#5d7fb8" />
-        </Card>
-
         <Card
-          className="s8 h-mediu"
+          className="s5 h-mediu"
           titlu="Evenimente următoare"
           sub={`${ev.viitoare.length} programate · ${ev.luna} în luna aceasta${ev.anulate ? ` · ${ev.anulate} anulate în HUB` : ''}`}
           dreapta={<Link className="btn btn-small btn-outline" to="/platforma/evenimente">Calendar</Link>}
@@ -312,7 +321,7 @@ export default function Dashboard() {
             </div>
           ) : (
             <ul className="db-ev">
-              {ev.viitoare.slice(0, 5).map((e) => {
+              {ev.viitoare.slice(0, 3).map((e) => {
                 const [zi, luna] = dataScurta(e.data).split(' ')
                 return (
                   <li key={e.id}>
@@ -330,7 +339,7 @@ export default function Dashboard() {
             </ul>
           )}
         </Card>
-        <Card className="s4 h-mediu lat" titlu="Acorduri GDPR" sub="Coriștii corurilor confirmate" dreapta={<span className="st st-galben">vine cu etapa GDPR</span>}>
+        <Card className="s3 h-mediu lat" titlu="Acorduri GDPR" sub="Coriști confirmați" dreapta={<span className="st st-galben">vine cu etapa GDPR</span>}>
           <div className="db-gol">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 14l2 2 4-4" /></svg>
             <p>Aici apare procentul acordurilor semnate (sub 16 ani prin părinte, 16+ direct) și câți coriști nu pot fi încă înscriși la evenimente.</p>

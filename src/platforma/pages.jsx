@@ -3,9 +3,11 @@ import { Link, Navigate, useLocation } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import { useAuth, etichetaRol } from '../auth/AuthContext.jsx'
 import AcasaDirijor from './AcasaDirijor.jsx'
-import { incarcaListaCoruri, incarcaListaDirijori, incarcaRegiuniMele, numarDeRezolvat } from '../lib/admin.js'
+import { DE_REZOLVAT, incarcaListaCoruri, incarcaRegiuniMele } from '../lib/admin.js'
+import { formatData, formatDataOra } from '../lib/coruri.js'
+import { azi, dataScurta, incarcaEvenimente, ore } from '../lib/evenimente.js'
+import { destinatie } from '../lib/notificari.js'
 import { DESCRIERI, MENIURI, menuPentru } from './menu.js'
-import { Icon } from './Icon.jsx'
 
 export function PageHeader({ titlu, text, children }) {
   useEffect(() => {
@@ -22,64 +24,123 @@ export function PageHeader({ titlu, text, children }) {
   )
 }
 
-// Un cadran din pagina de start: icoană, număr și eticheta, ca legătură către secțiune.
-export function Tile({ la, pic, tip = '', n, eticheta }) {
-  return (
-    <Link to={la} className="pl-card" title={eticheta}>
-      <span className={`pl-card-ic ${tip}`}><Icon name={pic} className="" /></span>
-      <span>
-        <span className="l">{eticheta}</span>
-        <span className="n">{n}</span>
-      </span>
-    </Link>
-  )
-}
-
+// „Acasă” pentru Admini și reprezentanți: ce ai de făcut azi (nu statistici: acelea sunt în Dashboard).
+// Reprezentantul vede doar regiunile lui (lista corurilor vine deja filtrată prin `gestionez`).
 export function Acasa() {
   const { profil, esteAdmin } = useAuth()
-  const [n, setN] = useState({ deRezolvat: 0, confirmate: 0, dirijori: 0, regiuni: 0, coristi: 0 })
+  const [coruri, setCoruri] = useState(null)
+  const [evenimente, setEvenimente] = useState([])
+  const [recente, setRecente] = useState([])
   const [regiuniMele, setRegiuniMele] = useState([])
 
   useEffect(() => {
-    // Adminul General: toată țara. Reprezentantul: doar regiunile lui (aceleași liste ca la Coruri și Dirijori).
-    const cifre = esteAdmin
-      ? Promise.all([
-          numarDeRezolvat(),
-          supabase.from('coruri').select('id', { count: 'exact', head: true }).eq('status', 'confirmat'),
-          supabase.from('profile').select('id', { count: 'exact', head: true }).eq('rol', 'dirijor'),
-          supabase.from('regiuni').select('id', { count: 'exact', head: true }),
-        ]).then(([deRezolvat, b, c, d]) => ({ deRezolvat, confirmate: b.count || 0, dirijori: c.count || 0, regiuni: d.count || 0 }))
-      : Promise.all([incarcaListaCoruri(), incarcaListaDirijori(), incarcaRegiuniMele(profil.id)]).then(([c, d, r]) => {
-          setRegiuniMele(r.map((x) => x.nume))
-          const mele = c.filter((x) => x.gestionez)
-          return {
-            deRezolvat: mele.filter((x) => x.de_rezolvat).length,
-            confirmate: mele.filter((x) => x.status === 'confirmat').length,
-            coristi: mele.reduce((s, x) => s + (x.nr_coristi || 0), 0),
-            dirijori: d.filter((x) => x.gestionez).length,
-          }
-        })
-    cifre.then((x) => setN((v) => ({ ...v, ...x }))).catch(() => {})
+    incarcaListaCoruri().then((c) => setCoruri(c.filter((x) => x.gestionez))).catch(() => setCoruri([]))
+    incarcaEvenimente().then(setEvenimente).catch(() => setEvenimente([]))
+    supabase.from('notificari').select('id, tip, cor_id, text, citita, creat_la').order('creat_la', { ascending: false }).limit(4).then(({ data }) => setRecente(data || []))
+    if (!esteAdmin) incarcaRegiuniMele(profil.id).then((r) => setRegiuniMele(r.map((x) => x.nume))).catch(() => {})
   }, [esteAdmin, profil.id])
 
-  const unde = regiuniMele.length === 1 ? `în ${regiuniMele[0]}` : 'în regiunile tale'
+  const ora = new Date().getHours()
+  const salut = ora < 11 ? 'Bună dimineața' : ora < 18 ? 'Bună ziua' : 'Bună seara'
+  const deRezolvat = (coruri || []).filter((x) => x.de_rezolvat)
+  const faraDirijor = deRezolvat.filter((x) => x.de_rezolvat === 'fara_dirijor').length
+  const viitoare = evenimente
+    .filter((e) => !e.anulat && e.data && e.data >= azi() && (esteAdmin || !e.regiune_id || regiuniMele.includes(e.regiune)))
+    .slice(0, 3)
+  const text = (x) =>
+    x.de_rezolvat === 'cerere'
+      ? { t: `Cor „${x.denumire}” cere confirmare`, s: `Trimis ${formatData(x.trimis_la)}${x.dirijor ? ` · dirijor: ${x.dirijor}` : ''}` }
+      : x.de_rezolvat === 'coristi'
+        ? { t: `Cor „${x.denumire}” – ${x.coristi_noi} ${x.coristi_noi === 1 ? 'corist nou' : 'coriști noi'}`, s: 'Adăugați de dirijor, de verificat' }
+        : { t: `Cor „${x.denumire}” nu are dirijor activ`, s: [x.judet, x.localitate].filter(Boolean).join(' · ') || 'De atribuit un dirijor' }
+
   return (
     <>
       <PageHeader
-        titlu={`Bun venit${profil?.prenume ? ', ' + profil.prenume : ''}`}
-        text={esteAdmin ? `${etichetaRol(profil.rol)}. Imaginea de ansamblu a platformei.` : `${etichetaRol(profil.rol)}${regiuniMele.length ? ` · ${regiuniMele.length === 1 ? 'regiunea' : 'regiunile'} ${regiuniMele.join(', ')}` : ' · încă nu ai regiuni atribuite'}.`}
+        titlu={`${salut}${profil?.prenume ? ', ' + profil.prenume : ''}`}
+        text={`${etichetaRol(profil.rol)}${!esteAdmin && regiuniMele.length ? ` · ${regiuniMele.length === 1 ? 'regiunea' : 'regiunile'} ${regiuniMele.join(', ')}` : ''} · ce ai de făcut azi`}
       />
-      <section className="pl-cards">
-        <Tile la="/platforma/coruri?vezi=de_rezolvat" pic="inbox" tip="warn" n={n.deRezolvat} eticheta={esteAdmin ? 'Coruri de rezolvat' : `De rezolvat ${unde}`} />
-        <Tile la="/platforma/coruri" pic="music" tip="ok" n={n.confirmate} eticheta={esteAdmin ? 'Coruri confirmate' : `Coruri confirmate ${unde}`} />
-        <Tile la="/platforma/dirijori" pic="user" n={n.dirijori} eticheta={esteAdmin ? 'Dirijori cu cont' : `Dirijori ${unde}`} />
-        {esteAdmin ? (
-          <Tile la="/platforma/regiuni" pic="pin" tip="gri" n={n.regiuni} eticheta="Regiuni definite" />
-        ) : (
-          <Tile la="/platforma/coruri" pic="users" tip="gri" n={n.coristi} eticheta={`Coriști ${unde}`} />
-        )}
-      </section>
-      <p className="note">Statisticile detaliate (pe regiuni, județe, mediu, vârstă) vin cu secțiunea Dashboard.</p>
+      <div className="ac-grila">
+        <section className="card ac-card ac-8">
+          <header className="ac-cap">
+            <div>
+              <h2>De rezolvat</h2>
+              <div className="db-sub">{coruri === null ? 'Se încarcă…' : deRezolvat.length ? `${deRezolvat.length} ${deRezolvat.length === 1 ? 'lucru așteaptă' : 'lucruri așteaptă'} o decizie de la tine` : 'Nimic în așteptare'}</div>
+            </div>
+            {deRezolvat.length > 0 && <Link className="btn btn-small btn-outline" to="/platforma/coruri?vezi=de_rezolvat">Vezi toate</Link>}
+          </header>
+          {coruri !== null && deRezolvat.length === 0 && <p className="ac-gol">Toate cererile și corurile sunt la zi.</p>}
+          <ul className="ac-lista">
+            {deRezolvat.slice(0, 5).map((x) => {
+              const tx = text(x)
+              return (
+                <li key={x.id}>
+                  <div className="ac-txt"><strong>{tx.t}</strong><span>{tx.s}</span></div>
+                  <span className={`st ${DE_REZOLVAT[x.de_rezolvat].clasa}`}>{DE_REZOLVAT[x.de_rezolvat].eticheta}</span>
+                  <Link className="btn btn-small btn-outline" to={`/platforma/coruri/${x.id}`}>Deschide</Link>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+
+        <section className="card ac-card ac-4">
+          <header className="ac-cap">
+            <div><h2>Următoarele evenimente</h2><div className="db-sub">din Calendar</div></div>
+            <Link className="btn btn-small btn-outline" to="/platforma/evenimente">Calendar</Link>
+          </header>
+          {viitoare.length === 0 ? (
+            <p className="ac-gol">Niciun eveniment programat{esteAdmin ? '' : ' în regiunea ta'}.</p>
+          ) : (
+            <ul className="db-ev">
+              {viitoare.map((e) => {
+                const [zi, luna] = dataScurta(e.data).split(' ')
+                return (
+                  <li key={e.id}>
+                    <Link to={`/platforma/evenimente/${e.id}`}>
+                      <span className="db-ev-zi"><b>{zi}</b><span>{luna}</span></span>
+                      <span className="db-ev-txt">
+                        <strong>{e.nume}</strong>
+                        <span>{[ore(e), e.localitate, e.judet].filter(Boolean).join(' · ') || (e.tipuri || []).join(', ')}</span>
+                      </span>
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </section>
+
+        <section className="card ac-card ac-8">
+          <header className="ac-cap"><div><h2>Ce s-a întâmplat recent</h2><div className="db-sub">notificările tale</div></div></header>
+          {recente.length === 0 ? (
+            <p className="ac-gol">Nu ai notificări.</p>
+          ) : (
+            <ul className="ac-lista ac-recente">
+              {recente.map((n) => {
+                const unde = destinatie(n)
+                const continut = <div className="ac-txt"><strong>{n.text}</strong></div>
+                return (
+                  <li key={n.id} className={n.citita ? '' : 'noua'}>
+                    {unde ? <Link to={unde}>{continut}</Link> : continut}
+                    <span className="db-sub">{formatDataOra(n.creat_la)}</span>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </section>
+
+        <section className="card ac-card ac-4">
+          <header className="ac-cap"><h2>Scurtături</h2></header>
+          <div className="ac-scurt">
+            {esteAdmin && <Link className="btn btn-outline" to="/platforma/conturi">+ Invită un administrator</Link>}
+            {faraDirijor > 0 && <Link className="btn btn-outline" to="/platforma/coruri?vezi=de_rezolvat">Coruri fără dirijor ({faraDirijor})</Link>}
+            <Link className="btn btn-outline" to="/platforma/evenimente">{esteAdmin ? 'Calendar și sincronizare' : 'Calendar'}</Link>
+            <Link className="btn btn-outline" to="/platforma/dashboard">Dashboard – statistici</Link>
+          </div>
+        </section>
+      </div>
     </>
   )
 }

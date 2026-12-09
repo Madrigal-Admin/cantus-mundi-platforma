@@ -109,7 +109,7 @@ export function Coloane({ coloane }) {
 const LUNI = ['ian', 'feb', 'mar', 'apr', 'mai', 'iun', 'iul', 'aug', 'sep', 'oct', 'nov', 'dec']
 export function Linii({ serii }) {
   const W = 360
-  const H = 190
+  const H = 150
   const max = Math.max(4, ...serii.flatMap((s) => s.valori))
   const x = (i) => 16 + (i * (W - 32)) / 11
   const y = (v) => H - 24 - (v / max) * (H - 44)
@@ -148,9 +148,10 @@ export function Harta({ valori, stinse, ales, onAlege, detalii }) {
   const culoare = (cod) => {
     if (stinse?.has(cod)) return '#ebe7e4'
     const n = valori[cod]?.n || 0
-    return n ? `rgba(201,46,13,${(0.18 + (0.82 * n) / max).toFixed(2)})` : '#f3efec'
+    // Fără coruri: roz foarte deschis. Cu coruri: roșu clar chiar și pentru unul singur, mai intens cu cât sunt mai multe.
+    return n ? `rgba(201,46,13,${(0.3 + (0.7 * n) / max).toFixed(2)})` : '#f7e4de'
   }
-  const text = (cod) => (!stinse?.has(cod) && (valori[cod]?.n || 0) > max * 0.45 ? '#fff' : '#4a4240')
+  const text = (cod) => (stinse?.has(cod) ? '#4a4240' : (valori[cod]?.n || 0) > max * 0.45 ? '#fff' : (valori[cod]?.n || 0) ? '#4a4240' : '#b49a92')
   const d = peste && detalii(peste)
   return (
     <div className="db-harta">
@@ -170,16 +171,31 @@ export function Harta({ valori, stinse, ales, onAlege, detalii }) {
         ))}
         {Object.entries(JUDETE)
           .filter(([cod]) => cod !== 'B' && cod !== 'IF')
-          .map(([cod, j]) => (
-            <g key={cod} className="db-et" style={{ fill: text(cod) }}>
-              <text x={j.cx} y={j.cy - 1} textAnchor="middle" className="db-et-cod">{cod}</text>
-              {!stinse?.has(cod) && <text x={j.cx} y={j.cy + 11} textAnchor="middle">{valori[cod]?.n || 0}</text>}
-            </g>
-          ))}
-        <line x1={JUDETE.B.cx} y1={JUDETE.B.cy} x2={JUDETE.B.cx + 40} y2={JUDETE.B.cy + 52} stroke="#8a827d" strokeWidth="1" />
-        <text x={JUDETE.B.cx + 43} y={JUDETE.B.cy + 62} className="db-et-cod" style={{ fill: '#231f1e' }}>
-          București {stinse?.has('B') ? '' : valori.B?.n || 0} · Ilfov {stinse?.has('IF') ? '' : valori.IF?.n || 0}
+          .map(([cod, j]) => {
+            const n = stinse?.has(cod) ? 0 : valori[cod]?.n || 0
+            return (
+              <g key={cod} className="db-et" style={{ fill: text(cod) }}>
+                <text x={j.cx} y={j.cy + (n ? 0 : 4)} textAnchor="middle" className="db-et-cod">{cod}</text>
+                {n > 0 && <text x={j.cx} y={j.cy + 13} textAnchor="middle">{n}</text>}
+              </g>
+            )
+          })}
+        {/* București e prea mic pentru etichetă: cerc separat, cu număr, lângă hartă. Ilfov apare în text. */}
+        <line x1={JUDETE.B.cx} y1={JUDETE.B.cy} x2={JUDETE.B.cx + 30} y2={JUDETE.B.cy + 40} stroke="#8a827d" strokeWidth="1" />
+        <circle
+          cx={JUDETE.B.cx + 36} cy={JUDETE.B.cy + 46} r="14" fill={culoare('B')} stroke={ROSU} strokeWidth="1.2"
+          className={`db-judet db-bucuresti ${ales === 'B' ? 'ales' : ''} ${peste === 'B' ? 'peste' : ''}`}
+          onMouseEnter={() => setPeste('B')} onMouseLeave={() => setPeste((p) => (p === 'B' ? null : p))} onClick={() => onAlege('B')}
+        >
+          <title>București</title>
+        </circle>
+        <text x={JUDETE.B.cx + 36} y={JUDETE.B.cy + 50} textAnchor="middle" className="db-et-cod" style={{ fill: text('B'), pointerEvents: 'none' }}>
+          {stinse?.has('B') ? '' : valori.B?.n || 0}
         </text>
+        <text x={JUDETE.B.cx + 56} y={JUDETE.B.cy + 50} className="db-et-cod" style={{ fill: '#231f1e' }}>București</text>
+        {!stinse?.has('IF') && (valori.IF?.n || 0) > 0 && (
+          <text x={JUDETE.B.cx + 56} y={JUDETE.B.cy + 63} className="db-et" style={{ fill: '#4a4240' }}>Ilfov {valori.IF.n}</text>
+        )}
       </svg>
       {d && (
         <div className="db-tip" role="status">
@@ -197,7 +213,7 @@ export function Harta({ valori, stinse, ales, onAlege, detalii }) {
       <div className="db-scala">
         <span>0</span>
         <span className="db-scala-bara" />
-        <span>{max} coruri</span>
+        <span>{max} {max === 1 ? 'cor' : 'coruri'}</span>
       </div>
     </div>
   )
